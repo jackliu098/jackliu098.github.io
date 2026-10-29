@@ -134,6 +134,30 @@
     if (section) section.hidden = !hasItems(SITE.work);
   }
 
+  /* ---------- Recently ---------- */
+
+  function renderRecent() {
+    const target = $("#recent-list");
+    if (!target) return;
+
+    (SITE.recent || []).forEach((item) => {
+      target.appendChild(
+        el("article", { class: "xp" }, [
+          el("p", { class: "meta xp-date", text: item.date }),
+          el("div", {}, [
+            el("h3", { class: "row-title", text: item.title }),
+            item.where && el("p", { class: "meta", text: item.where }),
+            item.text && el("p", { class: "row-text", text: item.text }),
+            item.link && el("p", { class: "row-link" }, [anchor(item.link.href, item.link.label, "text-link")]),
+          ]),
+        ])
+      );
+    });
+
+    const section = $("#recent");
+    if (section) section.hidden = !hasItems(SITE.recent);
+  }
+
   /* ---------- Experience ---------- */
 
   function renderExperience() {
@@ -614,7 +638,7 @@
   /* ---------- Start ---------- */
 
   // Each step is isolated so a mistake in one content entry cannot blank the page.
-  [applyLinks, renderWork, renderExperience, renderRutgers, renderEducation].forEach((step) => {
+  [applyLinks, renderWork, renderRecent, renderExperience, renderRutgers, renderEducation].forEach((step) => {
     try {
       step();
     } catch (error) {

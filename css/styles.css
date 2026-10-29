@@ -326,6 +326,14 @@ button {
   margin-top: 0.4rem;
 }
 
+.row-link {
+  margin-top: 0.25rem;
+}
+
+.row-link .text-link {
+  padding-left: 0;
+}
+
 .sr-status {
   position: absolute;
   width: 1px;

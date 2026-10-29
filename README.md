@@ -42,6 +42,7 @@ Most content is in `js/content.js`. Each part has a short comment and, where use
 | --- | --- |
 | Email, LinkedIn, GitHub, resume link | `links` in `js/content.js` |
 | Selected work | `work` |
+| Recent accomplishments | `recent` |
 | Jobs and leadership | `experience` |
 | Current courses | `coursework` |
 | Clubs and communities | `involvement` |

@@ -79,6 +79,34 @@ window.SITE = {
     },
   ],
 
+  /* ---- Recently ------------------------------------------------------------
+     Things you have done lately, newest first. Keep each to two or three
+     sentences and link to the fuller story if there is one.
+
+     {
+       date: "November 2026",
+       title: "What it was",
+       where: "Who ran it, and where",
+       text: "Two or three sentences on what you did and what you took from it.",
+       link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/posts/..." },
+     },
+  -------------------------------------------------------------------------- */
+  recent: [
+    {
+      date: "October 2026",
+      title: "Ascend Tri-State Student IAG Conference",
+      where: "Hosted by PwC · New York City",
+      text: "I spent a Friday in New York at Ascend's student conference, which brought together nearly 300 students from 19 schools. Between the workshops, panels, and Career Expo, I met students from other schools and talked with professionals about their careers. My takeaway: you don't need a perfect plan to try something new.",
+      link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/posts/jackjliu_ascend-studentiag-rutgersbusinessschool-ugcPost-7520479629262954496-Cv4v/" },
+    },
+    {
+      date: "October 2026",
+      title: "Selected for The New York Venture Summit volunteer team",
+      where: "youngStartup Ventures · New York City",
+      text: "I was chosen to volunteer at the two-day summit on November 18 and 19, which brings together founders, executives, and venture capital investors.",
+    },
+  ],
+
   /* ---- Experience & leadership ---------------------------------------------
      One or two sentences per role. Say who a result belongs to: you, your
      team, or the organization. */
