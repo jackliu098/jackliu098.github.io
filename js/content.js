@@ -93,17 +93,25 @@ window.SITE = {
   -------------------------------------------------------------------------- */
   recent: [
     {
+      date: "November 2026",
+      title: "Volunteer, The New York Venture Summit",
+      where: "youngStartup Ventures · Javits Center, New York City",
+      text: "Over two days I was part of the volunteer team handling registration and event operations for a summit that brought together over 800 industry professionals and about 190 selected startups. Between shifts I attended a panel on how limited partners evaluate emerging venture capital managers, which spoke directly to my interest in asset management.",
+      link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7536147411673501697/" },
+    },
+    {
+      date: "November 2026",
+      title: "Mastering the Art of Networking: A Career Conference & Etiquette Dinner",
+      where: "Rutgers Career Exploration and Success · Busch Student Center",
+      text: "I heard from Michael Goldberg, founder of Knock Out Networking, on treating networking as getting to know people rather than a transaction. I came away with his PEEC method (Profession, Expertise, Environments, Call to Action) for introducing myself without sounding rehearsed.",
+      link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7529599454354685952/" },
+    },
+    {
       date: "October 2026",
       title: "Ascend Tri-State Student IAG Conference",
       where: "Hosted by PwC · New York City",
       text: "I spent a Friday in New York at Ascend's student conference, which brought together nearly 300 students from 19 schools. Between the workshops, panels, and Career Expo, I met students from other schools and talked with professionals about their careers. My takeaway: you don't need a perfect plan to try something new.",
       link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/posts/jackjliu_ascend-studentiag-rutgersbusinessschool-ugcPost-7520479629262954496-Cv4v/" },
-    },
-    {
-      date: "October 2026",
-      title: "Selected for The New York Venture Summit volunteer team",
-      where: "youngStartup Ventures · New York City",
-      text: "I was chosen to volunteer at the two-day summit on November 18 and 19, which brings together founders, executives, and venture capital investors.",
     },
   ],
 
@@ -186,26 +194,7 @@ window.SITE = {
      `why` is one or two sentences, in your words, on why it interests you.
      After an event, either delete it or move it elsewhere with a real
      reflection in your own words. */
-  events: [
-    {
-      name: "Mastering the Art of Networking: A Career Conference & Etiquette Dinner",
-      when: "Tuesday, November 17, 2026",
-      where: "Busch Student Center, Rutgers University, Piscataway",
-      status: "Registered",
-      why: "I want to meet people working in finance, hear what they are doing, and get feedback from more experienced professionals on how I can grow. It is also the evening before the Venture Summit, so it is a good place to practice introducing myself.",
-      ends: "2026-11-17",
-      href: "",
-    },
-    {
-      name: "The New York Venture Summit",
-      when: "November 18 and 19, 2026",
-      where: "New York City, presented by youngStartup Ventures",
-      status: "Selected for the volunteer team",
-      why: "I'll be volunteering, and I hope to meet founders and investors and start relationships I can keep building. As a first-year student, I want to take opportunities like this as early as I can.",
-      ends: "2026-11-19",
-      href: "https://www.youngstartup.com/",
-    },
-  ],
+  events: [],
 
   /* ---- Education ------------------------------------------------------------ */
   education: [
