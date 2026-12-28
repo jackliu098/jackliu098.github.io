@@ -1,6 +1,7 @@
 /* ==========================================================================
    Site behavior: builds the lists from js/content.js, then wires up the
-   journey constellation, navigation, theme toggle, and contact dialog.
+   journey constellation, navigation, theme toggle, contact dialog, and the
+   Selah testimony video.
 
    You should not need to edit this file to update content.
    ========================================================================== */
@@ -188,6 +189,12 @@
         el("h3", { class: "row-title", text: item.title }),
         item.where && el("p", { class: "meta", text: item.where }),
       ]);
+      if (item.image) {
+        const image = el("img", { src: local(item.image), loading: "lazy", decoding: "async" });
+        image.alt = item.imageAlt || "";
+        if (item.imageFocus) image.style.objectPosition = item.imageFocus;
+        body.appendChild(el("figure", { class: "row-photo" }, [image]));
+      }
       paragraphs(item.text).forEach((paragraph) => body.appendChild(el("p", { class: "row-text", text: paragraph })));
       if (item.takeaway) {
         body.appendChild(
@@ -337,6 +344,10 @@
     sky.appendChild(field);
   }
 
+  // How far a star in a single path may sit above or below the middle of its row,
+  // as a percentage of the row's height. Matches --amp in css/styles.css.
+  const AMP = 18;
+
   // Two layouts for the overview: wide screens and a taller, simpler one for phones.
   // Each path leaves the shared center along a curve: center, two control points, far end.
   const MAPS = {
@@ -385,7 +396,8 @@
     if (!mount || !paths.length) return;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const narrow = window.matchMedia("(max-width: 759px)");
+    const narrow = window.matchMedia("(max-width: 759px)");      // the overview map
+    const pathNarrow = window.matchMedia("(max-width: 959px)");  // a single path runs top to bottom
     const state = { path: null, index: 0 };
 
     const centerPath = paths.find((path) => path.milestones.some((m) => m.center));
@@ -573,7 +585,7 @@
     }
 
     function placeDetail() {
-      if (narrow.matches) {
+      if (pathNarrow.matches) {
         const item = line.children[state.index];
         if (item && detail.parentElement !== item) item.appendChild(detail);
       } else if (detail.parentElement !== pathPane) {
@@ -583,22 +595,41 @@
 
     function fillDetail(moment, index, total) {
       detail.textContent = "";
-      detail.appendChild(el("p", { class: "c-detail-when", text: moment.future ? moment.when + " · Still ahead" : moment.when }));
-      detail.appendChild(el("h4", { class: "c-detail-title", text: moment.title }));
-      if (moment.image) {
-        const image = el("img", { class: "c-detail-image", src: local(moment.image), loading: "lazy", decoding: "async" });
-        image.alt = moment.imageAlt || "";
-        image.addEventListener("load", fitHeight);
-        detail.appendChild(image);
-      }
-      paragraphs(moment.text).forEach((paragraph) => detail.appendChild(el("p", { class: "c-detail-text", text: paragraph })));
-      if (moment.link) detail.appendChild(el("p", { class: "c-detail-link" }, [anchor(moment.link.href, moment.link.label, "text-link")]));
+      const main = el("div", { class: "c-detail-main" });
+      main.appendChild(el("p", { class: "c-detail-when", text: moment.future ? moment.when + " · Still ahead" : moment.when }));
+      main.appendChild(el("h4", { class: "c-detail-title", text: moment.title }));
+      paragraphs(moment.text).forEach((paragraph) => main.appendChild(el("p", { class: "c-detail-text", text: paragraph })));
+      if (moment.link) main.appendChild(el("p", { class: "c-detail-link" }, [anchor(moment.link.href, moment.link.label, "text-link")]));
 
       const previous = el("button", { class: "text-btn", type: "button", disabled: index === 0 }, [el("span", { "aria-hidden": "true", text: "← " }), "Previous"]);
       const next = el("button", { class: "text-btn", type: "button", disabled: index === total - 1 }, ["Next", el("span", { "aria-hidden": "true", text: " →" })]);
       previous.addEventListener("click", () => select(state.index - 1, true));
       next.addEventListener("click", () => select(state.index + 1, true));
-      detail.appendChild(el("div", { class: "c-steps" }, [previous, next]));
+      const steps = el("div", { class: "c-steps" }, [previous, next]);
+      detail.appendChild(main);
+
+      // A photo or a verse sits beside the text on wide screens.
+      const verse = moment.verse && moment.verse.text ? moment.verse : null;
+      detail.classList.toggle("has-aside", Boolean(moment.image || verse));
+      if (moment.image || verse) {
+        const aside = el("div", { class: "c-detail-aside" });
+        if (moment.image) {
+          const image = el("img", { class: "c-detail-image", src: local(moment.image), loading: "lazy", decoding: "async" });
+          image.alt = moment.imageAlt || "";
+          image.addEventListener("load", fitHeight);
+          aside.appendChild(image);
+        }
+        if (verse) {
+          aside.appendChild(
+            el("figure", { class: "verse c-detail-verse" }, [
+              el("blockquote", {}, [el("p", { text: "“" + verse.text + "”" })]),
+              verse.ref && el("figcaption", { text: verse.ref }),
+            ])
+          );
+        }
+        detail.appendChild(aside);
+      }
+      detail.appendChild(steps);
     }
 
     function select(index, focus) {
@@ -613,7 +644,7 @@
       });
       fillDetail(moments[state.index], state.index, moments.length);
       placeDetail();
-      if (focus) $$(".c-star-btn", line)[state.index].focus({ preventScroll: narrow.matches ? false : true });
+      if (focus) $$(".c-star-btn", line)[state.index].focus({ preventScroll: !pathNarrow.matches });
       fitHeight();
     }
 
@@ -631,6 +662,43 @@
       }
     }
 
+    // Where each star sits: dy above or below the middle (-1 to 1), dx a little left or
+    // right of its column's center, and how bright it is. The whole path drifts up and
+    // down, and within that drift stars labelled above sit higher than their neighbors
+    // and stars labelled below sit lower, so a line never runs through a label.
+    function constellationShape(path, count) {
+      const rand = seeded(31 + paths.indexOf(path) * 97);
+      let drift = 0;
+      return Array.from({ length: count }, (_, i) => {
+        drift = Math.max(-0.5, Math.min(0.5, drift + (rand() - 0.5) * 0.36));
+        const lift = (i % 2 === 0 ? -1 : 1) * (0.2 + rand() * 0.38);
+        const edge = i === 0 || i === count - 1;
+        return {
+          dy: Math.max(-1, Math.min(1, drift + lift)),
+          dx: edge ? 0 : (rand() - 0.5) * 0.34,
+          size: 0.8 + rand() * 0.45,
+        };
+      });
+    }
+
+    // The line from one star to the next: across the row on wide screens, down the list on phones.
+    // Lines into moments still ahead are dashed.
+    function segments(from, to, ahead) {
+      const cls = ahead ? " is-ahead" : "";
+      const across = svg("svg", { class: "c-seg c-seg--across" + cls, viewBox: "0 0 100 100", preserveAspectRatio: "none", focusable: "false", "aria-hidden": "true" }, [
+        svg("line", {
+          x1: (from.dx * 100).toFixed(2),
+          y1: (50 + from.dy * AMP).toFixed(2),
+          x2: (100 + to.dx * 100).toFixed(2),
+          y2: (50 + to.dy * AMP).toFixed(2),
+        }),
+      ]);
+      const down = svg("svg", { class: "c-seg c-seg--down" + cls, viewBox: "0 0 28 100", preserveAspectRatio: "none", focusable: "false", "aria-hidden": "true" }, [
+        svg("line", { x1: (14 + from.dy * 8).toFixed(2), y1: 0, x2: (14 + to.dy * 8).toFixed(2), y2: 100 }),
+      ]);
+      return el("span", { class: "c-segs", "aria-hidden": "true" }, [across, down]);
+    }
+
     function drawPath(path, index) {
       state.path = path;
       pathPane.dataset.path = path.id;
@@ -640,11 +708,16 @@
 
       line.textContent = "";
       const firstFuture = path.milestones.findIndex((m) => m.future);
+      const shape = constellationShape(path, path.milestones.length);
       path.milestones.forEach((moment, i) => {
         const item = el("li", {
           class: "c-moment" + (moment.future ? " is-future" : "") + (moment.center ? " is-center" : ""),
         });
         if (moment.future && firstFuture >= 0) item.style.setProperty("--fade", String(Math.max(0.3, 0.62 - (i - firstFuture) * 0.16)));
+        item.style.setProperty("--dy", shape[i].dy.toFixed(3));
+        item.style.setProperty("--dx", shape[i].dx.toFixed(3));
+        item.style.setProperty("--s", shape[i].size.toFixed(2));
+        if (i < path.milestones.length - 1) item.appendChild(segments(shape[i], shape[i + 1], path.milestones[i + 1].future));
         const button = el(
           "button",
           {
@@ -706,7 +779,10 @@
       if (state.path) placeDetail();
       fitHeight();
     };
-    if (narrow.addEventListener) narrow.addEventListener("change", onLayoutChange);
+    if (narrow.addEventListener) {
+      narrow.addEventListener("change", onLayoutChange);
+      pathNarrow.addEventListener("change", onLayoutChange);
+    }
     if ("ResizeObserver" in window) {
       const observer = new ResizeObserver(() => fitHeight());
       observer.observe(overview);
@@ -1081,6 +1157,36 @@
     });
   }
 
+  /* ---------- Video (the Selah testimony) ---------- */
+
+  // A link with data-video-open="dialog-id" opens that dialog and starts the video.
+  // Without dialog support the link simply goes to the testimony page.
+  function initVideo() {
+    $$("[data-video-open]").forEach((trigger) => {
+      const dialog = document.getElementById(trigger.dataset.videoOpen);
+      if (!dialog || typeof dialog.showModal !== "function") return;
+      const video = $("video", dialog);
+
+      trigger.addEventListener("click", (event) => {
+        event.preventDefault();
+        dialog.showModal();
+        if (video) {
+          const playing = video.play();
+          if (playing && playing.catch) playing.catch(() => {});
+        }
+      });
+      dialog.addEventListener("close", () => {
+        if (video) video.pause();
+        trigger.focus({ preventScroll: true });
+      });
+      $$("[data-dialog-close]", dialog).forEach((button) => button.addEventListener("click", () => dialog.close()));
+      // A click on the dimmed backdrop closes it too.
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    });
+  }
+
   /* ---------- Start ---------- */
 
   // Each step is isolated so a mistake in one content entry cannot blank the page.
@@ -1098,4 +1204,5 @@
   initTheme();
   initNav();
   initContact();
+  initVideo();
 })();

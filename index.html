@@ -114,15 +114,14 @@
 
           <div class="intro-text">
             <p>
-              I'm Jack, a follower of Jesus Christ and a finance student at Rutgers Business School. Above
-              everything else, my faith in Christ is at the center of who I am, how I build relationships,
-              and who I aspire to become.
+              I'm Jack, a follower of Jesus Christ and a finance student at Rutgers Business School. My
+              relationship with Christ shapes how I approach my ambitions, build relationships, and serve
+              those around me.
             </p>
             <p>
-              I have a growing interest in asset management and equity research, particularly in
-              understanding what makes businesses valuable and how investment decisions are made. As I
-              continue exploring a career in finance, I'm learning what it means to pursue my ambitions
-              while faithfully serving God and the people around me.
+              I'm particularly interested in asset management and equity research. I enjoy understanding
+              how businesses operate, what makes them valuable, and why two investors can look at the same
+              company and reach entirely different conclusions.
             </p>
             <p>
               I'm incredibly grateful for the people God has placed in my life, the opportunities He's given
@@ -148,10 +147,15 @@
 
         <div class="section-body">
           <p class="dateline" id="today-written"></p>
-          <div class="prose" id="today-text"></div>
+          <div class="with-photo">
+            <div class="prose" id="today-text"></div>
+            <figure class="side-photo">
+              <img src="assets/photos/christmas-friends.webp" alt="Jack smiling with friends in Christmas pajamas and Santa hats at InterVarsity's Christmas gathering" width="1536" height="1024" loading="lazy" decoding="async" style="object-position: 26% 50%">
+              <figcaption>With friends at InterVarsity's Christmas gathering</figcaption>
+            </figure>
+          </div>
           <p class="closing-line" id="today-closing" hidden></p>
-          <dl class="figures facts" id="today-facts"></dl>
-          <img class="wide-photo" src="assets/images/rutgers-business-school.jpg" alt="The Rutgers Business School building lit up at dusk" width="1200" height="300" loading="lazy">
+          <dl class="figures facts" id="today-facts" hidden></dl>
         </div>
       </div>
     </section>
@@ -210,7 +214,7 @@
     <!-- ===== 04 Faith ===== -->
     <section class="section" id="faith" aria-labelledby="faith-title">
       <div class="container section-grid">
-        <h2 class="section-title" id="faith-title">My faith</h2>
+        <h2 class="section-title" id="faith-title">My walk with Christ</h2>
 
         <div class="section-body">
           <div class="prose">
@@ -241,10 +245,25 @@
             </p>
           </div>
 
-          <!-- Appears once `testimony` is set in js/content.js. -->
-          <p class="faith-more" data-link-wrap="testimony">
-            <a class="text-link" data-link="testimony" href="faith.html">Read my testimony <span aria-hidden="true">→</span></a>
-          </p>
+          <div class="actions faith-actions">
+            <a class="btn btn-primary" data-link="testimony" href="testimony.html">Read my testimony <span aria-hidden="true">→</span></a>
+            <a class="btn btn-secondary" href="testimony.html#selah-video" data-video-open="selah-dialog">Watch my Selah testimony <span class="btn-note">8:10</span></a>
+          </div>
+
+          <!-- Opened by "Watch my Selah testimony". Without JavaScript the link goes to the testimony page. -->
+          <dialog class="video-dialog" id="selah-dialog" aria-labelledby="selah-dialog-title">
+            <div class="dialog-head">
+              <h2 id="selah-dialog-title" tabindex="-1">My Selah testimony</h2>
+              <button class="icon-btn" type="button" data-dialog-close aria-label="Close">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <video controls preload="none" playsinline poster="assets/selah/poster.jpg" width="910" height="512">
+              <source src="assets/selah/selah-testimony.mp4" type="video/mp4">
+              <track kind="captions" src="assets/selah/selah.en.vtt" srclang="en" label="English">
+            </video>
+            <p class="video-note">Shared at InterVarsity after the Selah retreat, Fall 2026. <a class="text-link" href="testimony.html#making-room">Read the written reflection</a></p>
+          </dialog>
         </div>
       </div>
     </section>
@@ -334,21 +353,26 @@
         <h2 class="section-title" id="beyond-title">Beyond finance</h2>
 
         <div class="section-body">
-          <div class="prose">
-            <p class="lede">
-              Outside of academics and professional development, you'll probably find me playing guitar,
-              singing, spending time with friends, playing tennis, working out, or having a conversation
-              that lasts considerably longer than either of us anticipated.
-            </p>
-            <p>
-              I particularly enjoy getting to know people one-on-one. One of my favorite things about coming
-              to Rutgers has been sitting down with people, hearing their testimonies, learning about their
-              experiences, and understanding what has shaped them into who they are today.
-            </p>
-            <p>
-              I speak English and conversational Mandarin, and I enjoy opportunities to connect with people
-              across different cultures and generations.
-            </p>
+          <div class="with-photo">
+            <div class="prose">
+              <p class="lede">
+                Outside of academics and professional development, you'll probably find me playing guitar,
+                singing, spending time with friends, playing tennis, working out, or having a conversation
+                that lasts considerably longer than either of us anticipated.
+              </p>
+              <p>
+                I particularly enjoy getting to know people one-on-one. One of my favorite things about coming
+                to Rutgers has been sitting down with people, hearing their testimonies, learning about their
+                experiences, and understanding what has shaped them into who they are today.
+              </p>
+              <p>
+                I speak English and conversational Mandarin, and I enjoy opportunities to connect with people
+                across different cultures and generations.
+              </p>
+            </div>
+            <figure class="side-photo">
+              <img src="assets/photos/jack-guitar-laptop.webp" alt="Jack smiling at a laptop, with a guitar case behind him" width="1536" height="1024" loading="lazy" decoding="async" style="object-position: 52% 50%">
+            </figure>
           </div>
 
           <div class="subsection">
@@ -395,6 +419,7 @@
 
           <div class="subsection" data-part="education" hidden>
             <h3 class="label">Education</h3>
+            <img class="wide-photo edu-photo" src="assets/images/rutgers-business-school.jpg" alt="The Rutgers Business School building lit up at dusk" width="1200" height="300" loading="lazy" decoding="async">
             <div class="rows rows--tight" id="education-list"></div>
           </div>
         </div>

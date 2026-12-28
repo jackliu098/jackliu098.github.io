@@ -6,16 +6,19 @@ Personal site for Jack J. Liu. Plain HTML, CSS, and JavaScript with no build ste
 
 ```
 index.html               The page. The introduction, Faith statement, Beyond finance, and Contact text are written here.
+testimony.html           My testimony, in seven chapters, with the Selah video in chapter 5.
 projects/specsight.html  The SpecSight slides, shown one after another.
 404.html                 Shown for broken links.
 css/styles.css           All styling. Colors and fonts are the variables at the top.
 js/content.js            Your content: today, journey, ventures, work, experience, education.
-js/main.js               Builds the page from content.js and runs the contact dialog. Rarely needs editing.
+js/main.js               Builds the page from content.js and runs the constellation, contact dialog, and video. Rarely needs editing.
 worker/                  The contact form's server side. Runs on Cloudflare, not in the browser.
 wrangler.jsonc           Tells Cloudflare how to publish the site and run the worker.
 .assetsignore            Files in this folder that should not be public on the website.
 assets/
-  images/                Portrait and the Rutgers photo.
+  images/                Portrait and the Rutgers Business School photo.
+  photos/                Photos in Where I am today, Recent ventures, and Beyond finance.
+  selah/                 The Selah testimony video (under 25 MB), its poster image, and captions.
   resume/                Jack-Liu-Resume.pdf and its preview image.
   projects/              SpecSight presentation PDF and slide images. Future project files go here.
   favicon.svg            Browser-tab icon (the JL mark).
@@ -47,10 +50,15 @@ Most content is in `js/content.js`. Each part has a short comment and, where use
 | Selected work | `work` |
 | Experience & service | `experience` |
 | Schools, GPA, coursework | `education` |
-| Introduction, Psalm 115:1, Faith statement, Rethinking Networking, Beyond finance, Contact, footer | `index.html` |
+| Introduction, Psalm 115:1, Faith statement, Rethinking Networking, Beyond finance, Contact, footer, and the photos beside Where I am today and Beyond finance | `index.html` |
+| The testimony | `testimony.html` |
 | Colors and fonts | top of `css/styles.css` |
 
-**Journey moments.** Each moment needs `when` and `title`. Leave `text` as "" until you have written it; the star still shows its date and title. Add `future: true` to moments still ahead, and they fade into the distance.
+**Journey moments.** Each moment needs `when` and `title`. Leave `text` as "" until you have written it; the star still shows its date and title. Add `future: true` to moments still ahead, and they fade into the distance. A moment can also have an `image` or a `verse`, shown beside its text, and `link: chapter("making-room")` links it to a chapter of the testimony.
+
+**Photos in Recent ventures.** Add `image`, `imageAlt` (what the photo shows), and optionally `imageFocus` to keep part of the photo in view when it is cropped, for example `"50% 60%"` to keep the lower middle.
+
+**Videos.** Cloudflare will not publish a single file over 25 MB, so shrink a video before adding it.
 
 **Use exact status words.** "Registered", "Selected for the volunteer team", "Attend events" and "Member" mean different things. Write the one your evidence supports.
 

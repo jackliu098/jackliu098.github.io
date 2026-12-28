@@ -18,6 +18,11 @@
    Networking reflection, Beyond finance, Contact, and the footer.
    ========================================================================== */
 
+// Links a journey moment to a chapter of testimony.html.
+function chapter(id) {
+  return { label: "Read this chapter of my testimony", href: "testimony.html#" + id };
+}
+
 window.SITE = {
 
   /* ---- Links -------------------------------------------------------------
@@ -27,7 +32,7 @@ window.SITE = {
     linkedin: "https://www.linkedin.com/in/jackjliu",
     github: "",                       // e.g. "https://github.com/your-username"
     resume: "assets/resume/Jack-Liu-Resume.pdf",
-    testimony: "",                    // "faith.html" once the testimony page is written
+    testimony: "testimony.html",      // the full written testimony
   },
 
   /* ---- Contact form --------------------------------------------------------
@@ -48,12 +53,8 @@ window.SITE = {
       "Spiritually, these past few months have been some of the most transformative of my life. I've developed a genuine excitement for studying Scripture, spending time in prayer, and understanding how God calls me to live. Through InterVarsity and Epic Christian Fellowship, I've experienced a community that has challenged, encouraged, and loved me in ways I'm still learning to extend to others.",
       "Looking toward the spring, I'm excited to continue growing in my faith, serve within my fellowships, deepen my understanding of finance, and build upon the relationships I've been blessed with.",
     ],
-    closing: "Coming into Rutgers, I had no idea that God would answer so many of the prayers I had been praying throughout high school in just one semester.",
-    facts: [
-      { value: "4.00 / 4.00", label: "First-semester GPA" },
-      { value: "Finance", label: "Major" },
-      { value: "May 2030", label: "Expected graduation" },
-    ],
+    closing: "When I first came to Rutgers, I never imagined that in a single semester, God would answer prayers I had been bringing before Him for years.",
+    facts: [],          // optional short figures, e.g. { value: "4.00", label: "GPA" }
   },
 
   /* ---- My journey -------------------------------------------------------------
@@ -67,6 +68,7 @@ window.SITE = {
        text: "One to three sentences, in your words.",   // "" shows just the title
        image: "assets/journey/your-photo.jpg",          // optional
        imageAlt: "What the photo shows",
+       verse: { text: "Scripture text", ref: "Book 1:1 · ESV" },   // optional
        link: { label: "Read more", href: "#faith" },     // optional
        future: true,                                     // for moments still ahead
      },
@@ -81,21 +83,98 @@ window.SITE = {
         name: "Faith",
         blurb: "My walk with Jesus Christ",
         milestones: [
-          { when: "Childhood", title: "Growing Up in the Church", text: "" },
-          { when: "Middle school", title: "Witnessing Worship", text: "" },
-          { when: "Ninth grade", title: "A Desire to Serve", text: "" },
-          { when: "Eleventh grade", title: "The Departure of Mentors", text: "" },
-          { when: "Senior year", title: "A Season of Burnout", text: "" },
-          { when: "High school", title: "Years of Prayer", text: "" },
-          { when: "Fall 2026", title: "An Answer to Prayer", text: "" },
-          { when: "Fall 2026", title: "Sharing My Testimony", text: "" },
+          {
+            when: "Childhood",
+            title: "Growing Up in the Church",
+            text: "I grew up watching my parents and my two older brothers devote so much of their lives to serving God. For years, I took for granted how much of my life revolved around church.",
+            link: chapter("growing-up"),
+          },
+          {
+            when: "Middle school",
+            title: "Witnessing Worship",
+            text: "In middle school, I remember seeing students my age, some even younger, praising God with their entire hearts. I began to want that same relationship with Him for myself.",
+            link: chapter("growing-up"),
+          },
+          {
+            when: "Ninth grade",
+            title: "A Desire to Serve",
+            text: "I looked up to the upperclassmen at my church. Seeing how much they loved Christ and the people around them inspired me to join the worship and AV teams in ninth grade.",
+            link: chapter("a-desire-to-serve"),
+          },
+          {
+            when: "Eleventh grade",
+            title: "The Departure of Mentors",
+            text: "By my junior year, many of the older students I admired had graduated. I missed serving alongside them, and I started to feel alone.",
+            link: chapter("a-desire-to-serve"),
+          },
+          {
+            when: "Senior year",
+            title: "A Season of Burnout",
+            text: "I wanted everything to go perfectly and to be done my way. By senior year, I was exhausted and struggling to remember why I had been so excited to serve.",
+            link: chapter("burnout"),
+          },
+          {
+            when: "High school",
+            title: "Years of Prayer",
+            text: "For much of high school, I prayed almost every night for a fellowship of people who feared God, loved Him, and wanted to grow closer to Him together.",
+            link: chapter("burnout"),
+          },
+          {
+            when: "Fall 2026",
+            title: "An Answer to Prayer",
+            text: "When I came to Rutgers, I honestly didn't expect things to be much different. Through InterVarsity and Epic, I met people who took time to get to know me and encouraged me to seek Christ.",
+            link: chapter("answer-to-prayer"),
+          },
+          {
+            when: "Fall 2026",
+            title: "Sharing My Testimony",
+            text: "I started sharing parts of my testimony I'd kept to myself for years. Through those conversations, God began changing how I saw myself and the people around me.",
+            image: "assets/selah/poster.jpg",
+            imageAlt: "Jack at the microphone, sharing his testimony at InterVarsity",
+            link: chapter("answer-to-prayer"),
+          },
           {
             when: "Fall 2026",
             title: "Rediscovering Scripture",
-            text: "I've developed a genuine excitement for studying Scripture, spending time in prayer, and understanding how God calls me to live.",
+            text: "I used to wonder how necessary it was to read my Bible. Now I find myself looking forward to opening it and seeing what God has to teach me.",
+            link: chapter("answer-to-prayer"),
           },
-          { when: "Present", title: "Christ, My Cornerstone", text: "", center: true },
-          { when: "Future", title: "In His Hands", text: "", future: true },
+          {
+            when: "Selah · Fall 2026",
+            title: "Simply Being Present",
+            text: "At Selah, I looked up from studying for my supply chain midterm and saw everyone studying in their bunk beds. We barely spoke. For once, I felt like I could just be there.",
+            link: chapter("making-room"),
+          },
+          {
+            when: "Selah · Fall 2026",
+            title: "An Invitation to the Lake",
+            text: "Two friends barged in and asked if I wanted to jump into the lake. After so many retreats where I'd felt alone, it meant so much that they thought to invite me.",
+            link: chapter("making-room"),
+          },
+          {
+            when: "Selah · Fall 2026",
+            title: "Making Room for Jesus",
+            text: "I kept telling myself I'd have time for God once I got my life together. At Selah, I realized I could invite Jesus into the moments I'm already living.",
+            link: chapter("making-room"),
+          },
+          {
+            when: "Present",
+            title: "Christ, My Cornerstone",
+            text: "God was just as merciful, gracious, and loving during the years I felt most alone as He is today, when I feel surrounded by so much love.",
+            verse: {
+              text: "Christ Jesus himself being the cornerstone, in whom the whole structure, being joined together, grows into a holy temple in the Lord.",
+              ref: "Ephesians 2:20–21 · ESV",
+            },
+            link: chapter("cornerstone"),
+            center: true,
+          },
+          {
+            when: "Future",
+            title: "In His Hands",
+            text: "As much as I desire to understand the path ahead of me, I'm learning to trust the One who sees it in its entirety.",
+            link: chapter("where-i-am-today"),
+            future: true,
+          },
         ],
       },
       {
@@ -194,6 +273,9 @@ window.SITE = {
        text: ["A paragraph.", "Another paragraph."],     // or one "string"
        takeawayLabel: "A question I left with",          // optional
        takeaway: "One sentence.",                        // optional
+       image: "assets/photos/your-photo.webp",           // optional
+       imageAlt: "What the photo shows",
+       imageFocus: "50% 50%",                            // which part stays in view when cropped
        link: { label: "Read my post on LinkedIn", href: "https://..." },
      },
   -------------------------------------------------------------------------- */
@@ -201,16 +283,12 @@ window.SITE = {
   ventures: [
     {
       date: "December 2026",
-      title: "Completing My First Semester at Rutgers",
-      where: "Rutgers Business School–New Brunswick",
-      text: "I finished my first semester at Rutgers Business School with a 4.0 GPA across five courses.",
-      link: { label: "Read my reflection on the semester", href: "#about" },
-    },
-    {
-      date: "December 2026",
       title: "InterVarsity Christmas Gathering",
       where: "InterVarsity Christian Fellowship · Rutgers University–New Brunswick",
-      text: "I set up the AV for InterVarsity's Christmas party.",
+      text: "I helped set up AV for InterVarsity's Christmas gathering. After a semester of being welcomed into this fellowship, I was grateful for the chance to serve the people who had made Rutgers feel like home.",
+      image: "assets/photos/christmas-gathering.webp",
+      imageAlt: "InterVarsity members gathered in a lecture hall for a group photo at the Christmas gathering",
+      imageFocus: "50% 55%",
     },
     {
       date: "November 2026",
@@ -223,6 +301,9 @@ window.SITE = {
       ],
       takeawayLabel: "A question I left with",
       takeaway: "How do you distinguish a genuinely skilled investor from someone who has simply benefited from favorable circumstances?",
+      image: "assets/photos/venture-summit.jpg",
+      imageAlt: "Group portrait at the New York Venture Summit in the glass atrium of the Javits Center",
+      imageFocus: "50% 62%",
       link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7536147411673501697/" },
     },
     {
@@ -236,12 +317,16 @@ window.SITE = {
       date: "Fall 2026",
       title: "Selah Retreat at Lake Champion",
       where: "InterVarsity Christian Fellowship · Lake Champion",
-      text: "I attended InterVarsity's Selah retreat at Lake Champion.",
+      text: "I went into Selah with very few expectations after years of struggling to find meaningful Christian fellowship. Some of the moments that impacted me most were surprisingly ordinary, from studying alongside friends in our bunk beds to being invited to jump into the lake. Through those experiences, God taught me what it means to make room for others and, most importantly, for Him.",
+      link: { label: "Read my reflection", href: "testimony.html#making-room" },
     },
     {
       date: "October 2026",
       title: "Ascend Tri-State Student Conference",
       where: "Hosted by PwC · New York City",
+      image: "assets/photos/ascend-conference.webp",
+      imageAlt: "Jack seated between two other attendees at the Ascend Tri-State Student Conference",
+      imageFocus: "50% 40%",
       text: "I spent a Friday in New York at Ascend's student conference, which brought together nearly 300 students from 19 schools. Between the workshops, panels, and Career Expo, I met students from other schools and talked with professionals about their careers. My takeaway: you don't need a perfect plan to try something new.",
       link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/posts/jackjliu_ascend-studentiag-rutgersbusinessschool-ugcPost-7520479629262954496-Cv4v/" },
     },
