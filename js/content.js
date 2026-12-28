@@ -121,12 +121,14 @@ window.SITE = {
           {
             when: "Fall 2026",
             title: "Finding Community at Rutgers",
+            highlight: true,
             text: "Coming into Rutgers, I honestly didn't expect things to be much different. Yet within my first semester, I found myself surrounded by people who were excited to study God's Word, worship together, and get to know one another. Through InterVarsity and Epic, I began experiencing something I had spent years praying for.",
             link: chapter("answer-to-prayer"),
           },
           {
             when: "Fall 2026",
             title: "Sharing My Testimony",
+            highlight: true,
             text: "For the first time, I began sharing parts of my life that I had kept to myself for years. I remember feeling so incredibly convicted after one of those conversations, yet so refreshed and relieved at the same time. Since then, I've developed such an appreciation for hearing other people's testimonies.",
             link: chapter("answer-to-prayer"),
           },
@@ -139,6 +141,7 @@ window.SITE = {
           {
             when: "Fall 2026 · Lake Champion",
             title: "Selah — Making Room",
+            highlight: true,
             text: [
               "I went into Selah expecting very little. After spending so many retreats feeling disconnected from the people around me, I was surprised to find genuine fellowship in places where I wasn't even looking for it, whether that was studying for a midterm alongside friends in our bunk beds or being invited to jump into the lake.",
               "The theme of our retreat was Make Room. That weekend, God reminded me that I didn't have to wait until I had my life together to make room for Him. I could invite Him into the moments I was already living.",
@@ -193,6 +196,7 @@ window.SITE = {
           {
             when: "2026",
             title: "Developing SpecSight",
+            highlight: true,
             text: "A classmate and I spent six months on a business plan for a smart-eyewear concept. I led its financial analysis.",
             link: { label: "View the presentation", href: "projects/specsight.html" },
           },
@@ -247,7 +251,7 @@ window.SITE = {
             title: "High School Graduation",
             text: "I graduated as an AP Scholar with Distinction and a member of the National Honor Society.",
           },
-          { when: "September 2026", title: "Rutgers Business School", text: "I started at Rutgers Business School–New Brunswick as a finance major." },
+          { when: "September 2026", title: "Rutgers Business School", highlight: true, text: "I started at Rutgers Business School–New Brunswick as a finance major." },
           { when: "December 2026", title: "First Semester: 4.0 GPA", text: "I finished my first semester with a 4.0 GPA across five courses." },
           { when: "Spring 2027", title: "Continuing My Business Education", text: "", future: true },
           { when: "May 2030", title: "Expected Graduation", text: "Bachelor of Science in Finance.", future: true },
@@ -306,6 +310,8 @@ window.SITE = {
       date: "November 2026",
       title: "Mastering the Art of Networking",
       where: "Rutgers Career Exploration and Success · Busch Student Center",
+      image: "assets/photos/mastering-networking.webp",
+      imageAlt: "Jack Liu and Michael Goldberg at Rutgers University's Mastering the Art of Networking event.",
       text: "I heard from Michael Goldberg, founder of Knock Out Networking, about treating networking as getting to know people rather than as a transaction. It made me more aware of how I go into conversations, and since then I've been trying to focus on actually getting to know the person I'm talking with. I wrote more about this in my reflection on networking. I also came away with his PEEC method (Profession, Expertise, Environments, Call to Action) for introducing myself without sounding rehearsed.",
       links: [
         { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7529599454354685952/" },
@@ -472,8 +478,7 @@ window.SITE = {
   ],
 
   /* ---- Education ------------------------------------------------------------
-     `courses` lists official course titles only. `collapsed: true` tucks an
-     entry behind a toggle. */
+     `courses` lists official course titles only. Rutgers comes first. */
   education: [
     {
       school: "Rutgers Business School–New Brunswick",
@@ -496,7 +501,6 @@ window.SITE = {
       line: "Business Administration Magnet Program",
       date: "June 2026",
       detail: "AP Scholar with Distinction, DECA and FBLA state qualifier (4×), NJ tennis state champion, National Honor Society.",
-      collapsed: true,
     },
   ],
 };

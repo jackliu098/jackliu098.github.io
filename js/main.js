@@ -281,19 +281,6 @@
     (SITE.education || []).forEach((school) => {
       const summary = [school.line, school.detail].filter(Boolean).join(". ");
 
-      if (school.collapsed) {
-        target.appendChild(
-          el("details", { class: "edu-more" }, [
-            el("summary", {}, [
-              el("span", { class: "row-title", text: school.school }),
-              el("span", { class: "meta", text: school.date }),
-            ]),
-            el("p", { class: "meta", text: summary }),
-          ])
-        );
-        return;
-      }
-
       const block = el("div", {}, [
         el("div", { class: "edu-head" }, [
           el("p", { class: "row-title", text: school.school }),
@@ -389,7 +376,8 @@
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const wide = window.matchMedia("(min-width: 960px)");
-    const state = { level: 1, id: null, index: -1, focus: 0, cam: null, home: null, anim: 0, q: 0, hot: null };
+    const coarse = window.matchMedia("(pointer: coarse)");
+    const state = { level: 1, id: null, index: -1, focus: 0, cam: null, home: null, frame: null, anim: 0, q: 0, hot: null, lock: 0, engaged: false, visible: true };
     const centerPath = paths.find((path) => path.milestones.some((m) => m.center));
     const centerIndex = centerPath ? centerPath.milestones.findIndex((m) => m.center) : -1;
     const tone = getComputedStyle(section || root);
@@ -400,12 +388,19 @@
     const status = el("p", { class: "sr-only", "aria-live": "polite" });
     const hint = el("p", { class: "sr-only", id: "c-hint", text: "Use the arrow keys to move between moments, Enter to open one, and Escape to zoom out." });
     const crumbs = el("nav", { class: "c-crumbs", "aria-label": "Where you are on the map" });
-    const zoomOut = el("button", { class: "text-btn c-zoom-out", type: "button" }, [el("span", { class: "c-zoom-icon", "aria-hidden": "true" }), "Zoom out"]);
-    const bar = el("div", { class: "c-bar" }, [crumbs, zoomOut]);
+    const control = (label, icon) =>
+      el("button", { class: "c-ctl", type: "button", "aria-label": label, title: label }, [el("span", { class: "c-ic " + icon, "aria-hidden": "true" })]);
+    const zoomOutButton = control("Zoom out", "c-ic-minus");
+    const zoomInButton = control("Zoom in", "c-ic-plus");
+    const resetButton = control("Reset view", "c-ic-reset");
+    const allButton = el("button", { class: "text-btn c-all", type: "button", "aria-label": "Return to all three paths", text: "All paths" });
+    const controls = el("div", { class: "c-controls", role: "group", "aria-label": "Map view" }, [zoomOutButton, zoomInButton, resetButton, allButton]);
+    const bar = el("div", { class: "c-bar" }, [crumbs, controls]);
 
     const sky = svg("svg", { class: "c-sky", focusable: "false", "aria-hidden": "true", preserveAspectRatio: "xMidYMid meet" });
     const overlay = el("div", { class: "c-overlay" });
-    const view = el("div", { class: "c-view" }, [sky, overlay]);
+    const tip = el("p", { class: "c-tip", "aria-hidden": "true" });
+    const view = el("div", { class: "c-view" }, [sky, overlay, tip]);
 
     const panelBody = el("div", { class: "c-panel-body" });
     const previous = el("button", { class: "text-btn", type: "button" }, [el("span", { "aria-hidden": "true", text: "← " }), "Previous"]);
@@ -486,8 +481,26 @@
         const tether = stars.some((s) => s.center) || !present.length ? null : { a: present[present.length - 1], b: christ };
         const name = layout.name ? { x: mapX(layout.name.x), y: layout.name.y } : null;
         const box = bounds(stars);
-        return { path, id: path.id, stars, edges, tether, name, box, color: color(path.id) };
+        return { path, id: path.id, stars, edges, tether, name, box, hull: hull(stars), color: color(path.id) };
       });
+    }
+
+    // The outline around a path's stars (counter-clockwise), used to keep the camera near them.
+    function hull(points) {
+      const pts = points.map((p) => ({ x: p.x, y: p.y })).sort((a, b) => a.x - b.x || a.y - b.y);
+      if (pts.length < 3) return pts;
+      const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+      const lower = [];
+      const upper = [];
+      pts.forEach((p) => {
+        while (lower.length > 1 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+        lower.push(p);
+      });
+      pts.slice().reverse().forEach((p) => {
+        while (upper.length > 1 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+        upper.push(p);
+      });
+      return lower.slice(0, -1).concat(upper.slice(0, -1));
     }
 
     /* -- Drawing the sky -- */
@@ -498,12 +511,18 @@
 
     let far = null;
     let haze = null;
+    let layers = [];
 
     function buildSky() {
       sky.textContent = "";
       const defs = svg("defs", {}, [
         gradient("cj-christ", [[0, "#fff6e2", 0.95], [0.12, "#f4dfb2", 0.55], [0.45, color("faith"), 0.16], [1, color("faith"), 0]]),
+        gradient("cj-christ-aura", [[0, "#f4dfb2", 0.2], [0.35, color("faith"), 0.08], [1, color("faith"), 0]]),
+        gradient("cj-christ-inner", [[0, "#fffaf0", 1], [0.45, "#fff1d2", 0.5], [1, "#f4dfb2", 0]]),
         gradient("cj-meet", [[0, "#ffffff", 0.7], [0.4, "#eae8e2", 0.18], [1, "#eae8e2", 0]]),
+        gradient("cj-cloud-navy", [[0, "#243a5e", 0.22], [0.55, "#1a2c4a", 0.08], [1, "#1a2c4a", 0]]),
+        gradient("cj-cloud-gold", [[0, color("faith"), 0.06], [0.6, color("faith"), 0.02], [1, color("faith"), 0]]),
+        gradient("cj-fore", [[0, "#f3f0e9", 0.5], [0.4, "#f3f0e9", 0.12], [1, "#f3f0e9", 0]]),
         svg("linearGradient", { id: "cj-flare-v", x1: 0, y1: 0, x2: 0, y2: 1 }, [
           svg("stop", { offset: 0, "stop-color": "#fff6e2", "stop-opacity": 0 }),
           svg("stop", { offset: 0.5, "stop-color": "#fff6e2", "stop-opacity": 0.85 }),
@@ -518,31 +537,53 @@
       model.forEach((m) => {
         defs.appendChild(gradient("cj-glow-" + m.id, [[0, m.color, 0.55], [0.35, m.color, 0.18], [1, m.color, 0]]));
         defs.appendChild(gradient("cj-haze-" + m.id, [[0, m.color, 0.07], [0.6, m.color, 0.025], [1, m.color, 0]]));
+        defs.appendChild(gradient("cj-halo-" + m.id, [[0, m.color, 0.8], [0.28, m.color, 0.36], [0.62, m.color, 0.09], [1, m.color, 0]]));
       });
       sky.appendChild(defs);
 
-      // Faint stars far behind everything; they drift more slowly than the map.
+      // Layers of decorative sky, from far to near. Each drifts at its own pace as the camera moves.
       const rand = seeded(7);
-      far = svg("g", { class: "c-far" });
-      for (let i = 0; i < 260; i++) {
-        far.appendChild(
-          svg("circle", {
-            cx: (-700 + rand() * 3000).toFixed(1),
-            cy: (-450 + rand() * 1900).toFixed(1),
-            r: (rand() < 0.1 ? 1.4 + rand() * 0.6 : 0.5 + rand() * 0.7).toFixed(2),
-            opacity: (0.12 + rand() * 0.4).toFixed(2),
-            class: i % 7 === 0 ? "tw" : null,
-            style: i % 7 === 0 ? "animation-delay:" + (-rand() * 9).toFixed(1) + "s" : null,
-          })
-        );
+      const field = (cls, count, area, radius, alpha, twinkleEvery) => {
+        const group = svg("g", { class: cls });
+        for (let i = 0; i < count; i++) {
+          const dot = svg("circle", {
+            cx: (area[0] + rand() * area[2]).toFixed(1),
+            cy: (area[1] + rand() * area[3]).toFixed(1),
+            r: radius().toFixed(2),
+            opacity: alpha().toFixed(2),
+          });
+          if (twinkleEvery && i % twinkleEvery === 0) {
+            dot.setAttribute("class", "tw");
+            dot.style.animationDuration = (4 + rand() * 6).toFixed(1) + "s";
+            dot.style.animationDelay = (-rand() * 10).toFixed(1) + "s";
+          }
+          group.appendChild(dot);
+        }
+        return group;
+      };
+
+      const clouds = svg("g", { class: "c-clouds" });
+      [
+        [380, 260, 520, 260, "navy"], [1240, 640, 560, 300, "navy"], [820, 980, 640, 240, "navy"],
+        [1080, 180, 380, 200, "gold"], [560, 640, 420, 220, "gold"], [-80, 760, 420, 260, "navy"],
+      ].forEach(([cx, cy, rx, ry, tint]) => clouds.appendChild(svg("ellipse", { cx, cy, rx, ry, fill: "url(#cj-cloud-" + tint + ")" })));
+
+      far = field("c-far", 380, [-700, -450, 3000, 1900], () => (rand() < 0.08 ? 1.3 + rand() * 0.5 : 0.45 + rand() * 0.6), () => 0.1 + rand() * 0.35, 11);
+      const mid = field("c-mid", 120, [-300, -250, 2200, 1500], () => 0.7 + rand() * 0.9, () => 0.2 + rand() * 0.5, 4);
+      // Fine detail that only appears as the camera moves in.
+      const deep = field("c-deep", 220, [-120, -80, 1840, 1160], () => 0.3 + rand() * 0.45, () => 0.3 + rand() * 0.5, 9);
+      const fore = svg("g", { class: "c-fore" });
+      for (let i = 0; i < 9; i++) {
+        fore.appendChild(svg("circle", { cx: (-200 + rand() * 2000).toFixed(1), cy: (-150 + rand() * 1300).toFixed(1), r: (3 + rand() * 3).toFixed(1), fill: "url(#cj-fore)", opacity: (0.25 + rand() * 0.25).toFixed(2) }));
       }
-      sky.appendChild(far);
 
       haze = svg("g", { class: "c-haze" });
       model.forEach((m) => {
         haze.appendChild(svg("ellipse", { cx: m.box.x + m.box.w / 2, cy: m.box.y + m.box.h / 2, rx: m.box.w * 0.75 + 120, ry: m.box.h * 0.75 + 110, fill: "url(#cj-haze-" + m.id + ")" }));
       });
-      sky.appendChild(haze);
+
+      [far, clouds, mid, haze, deep, fore].forEach((layer) => sky.appendChild(layer));
+      layers = [[far, 0.25], [clouds, 0.4], [mid, 0.55], [haze, 0.6], [deep, 0.85], [fore, 1.5]];
 
       model.forEach((m, p) => {
         const group = svg("g", { class: "c-const", "data-path": m.id, style: "--c:" + m.color });
@@ -570,23 +611,31 @@
         group.appendChild(extra);
 
         const lines = svg("g", { class: "c-lines" });
+        const join = (line, ends) => {
+          ends.forEach((star) => star && (star.lines = (star.lines || []).concat(line)));
+          lines.appendChild(line);
+        };
         m.edges.forEach((edge) => {
-          lines.appendChild(svg("line", {
+          join(svg("line", {
             class: "c-edge" + (edge.branch ? " is-branch" : "") + (edge.ahead ? " is-ahead" : ""),
             x1: edge.a.x.toFixed(1), y1: edge.a.y.toFixed(1), x2: edge.b.x.toFixed(1), y2: edge.b.y.toFixed(1),
-          }));
+          }), [edge.a, edge.b]);
         });
         if (m.tether) {
-          lines.appendChild(svg("line", { class: "c-tether", x1: m.tether.a.x.toFixed(1), y1: m.tether.a.y.toFixed(1), x2: m.tether.b.x.toFixed(1), y2: m.tether.b.y.toFixed(1) }));
+          join(svg("line", { class: "c-tether", x1: m.tether.a.x.toFixed(1), y1: m.tether.a.y.toFixed(1), x2: m.tether.b.x.toFixed(1), y2: m.tether.b.y.toFixed(1) }), [m.tether.a]);
         }
         group.appendChild(lines);
 
         group.appendChild(svg("polyline", { class: "c-hit", points: m.stars.map((s) => s.x.toFixed(1) + "," + s.y.toFixed(1)).join(" ") }));
 
+        const r3 = seeded(211 + p * 17);
         m.stars.forEach((s) => {
           if (s.center) return; // drawn as the central star
-          s.node = svg("g", { class: "c-st" + (s.future ? " is-future" : ""), transform: "translate(" + s.x.toFixed(1) + " " + s.y.toFixed(1) + ")" }, [
+          const key = Boolean(s.moment.highlight) && !s.future;
+          s.node = svg("g", { class: "c-st" + (s.future ? " is-future" : "") + (key ? " is-key" : ""), transform: "translate(" + s.x.toFixed(1) + " " + s.y.toFixed(1) + ")" }, [
             svg("g", { class: "c-st-s", style: "--k:" + s.k }, [
+              // Moments that matter most glow softly, each on its own rhythm.
+              key && svg("circle", { class: "c-st-halo", r: 30, fill: "url(#cj-halo-" + m.id + ")", style: "--dur:" + (5.4 + r3() * 2.2).toFixed(2) + "s;--delay:" + (-r3() * 7).toFixed(2) + "s" }),
               svg("circle", { class: "c-st-glow", r: 11, fill: "url(#cj-glow-" + m.id + ")" }),
               svg("circle", { class: "c-st-ring", r: 7.5 }),
               svg("circle", { class: "c-st-core", r: 2.7 }),
@@ -609,7 +658,9 @@
 
       const center = svg("g", { class: "c-christ", transform: "translate(" + christ.x + " " + christ.y + ")" }, [
         svg("g", { class: "c-st-s" }, [
+          svg("circle", { class: "c-christ-aura", r: 150, fill: "url(#cj-christ-aura)" }),
           svg("circle", { class: "c-christ-glow", r: 64, fill: "url(#cj-christ)" }),
+          svg("circle", { class: "c-christ-inner", r: 20, fill: "url(#cj-christ-inner)" }),
           svg("rect", { class: "c-flare", x: -1.1, y: -58, width: 2.2, height: 116, fill: "url(#cj-flare-v)" }),
           svg("rect", { class: "c-flare", x: -34, y: -1, width: 68, height: 2, fill: "url(#cj-flare-h)", transform: "translate(0 -9)" }),
           svg("circle", { class: "c-st-ring", r: 11 }),
@@ -686,7 +737,12 @@
     }
 
     function heat(star, on) {
+      if (on) state.hot = star;
+      else if (state.hot === star) state.hot = null;
       if (star.node) star.node.classList.toggle("is-hot", on);
+      if (star.button) star.button.classList.toggle("is-hot", on);
+      (star.lines || []).forEach((line) => line.classList.toggle("is-hot", on));
+      if (!on && labelsPending) settleSoon();
     }
 
     function light(id) {
@@ -760,8 +816,9 @@
       const vy = cam.y - cam.fy / cam.s;
       sky.setAttribute("viewBox", [vx, vy, W / cam.s, H / cam.s].map((n) => n.toFixed(2)).join(" "));
       sky.style.setProperty("--ss", Math.pow(cam.s, -0.55).toFixed(4));
-      if (far) far.setAttribute("transform", depth(cam, 0.25));
-      if (haze) haze.setAttribute("transform", depth(cam, 0.6));
+      layers.forEach(([layer, p]) => layer.setAttribute("transform", depth(cam, p)));
+      const home = state.home || cam;
+      sky.style.setProperty("--z", clamp((cam.s / home.s - 1.2) / 1.4, 0, 1).toFixed(3));
       items.forEach((item) => {
         const x = (item.x - vx) * cam.s;
         const y = (item.y - vy) * cam.s;
@@ -775,6 +832,7 @@
     function fly(target, ms) {
       cancelAnimationFrame(state.anim);
       state.anim = 0;
+      halt();
       const from = state.cam;
       if (!from || ms <= 0 || reduceMotion.matches) {
         apply(target);
@@ -981,7 +1039,8 @@
         });
       });
       $$(".c-pick", legend).forEach((button) => button.setAttribute("aria-pressed", String(level > 1 && button.dataset.path === state.id)));
-      zoomOut.hidden = level === 1;
+      allButton.hidden = level === 1;
+      tip.textContent = coarse.matches ? "Drag to explore · Pinch to zoom · Tap a star" : "Drag to explore · Scroll to zoom · Select a star";
       overlay.setAttribute("role", level > 1 ? "group" : "presentation");
       const m = model.find((item) => item.id === state.id);
       if (level > 1) overlay.setAttribute("aria-label", m.path.name + " constellation");
@@ -1016,10 +1075,19 @@
       light(null);
       sync();
 
-      const target = camFor(level, state.id, state.index);
+      const target = opts.fly === false ? Object.assign({}, state.cam) : camFor(level, state.id, state.index);
+      // Pulling back by zooming out never jumps forward again.
+      if (opts.pull && state.cam) target.s = Math.min(target.s, state.cam.s);
+      setFrame(level, state.id, state.index);
+      // Arriving by zoom rather than flight: allow for where the camera already is.
+      if (opts.fly === false && state.cam && state.frame.hull) {
+        const q = nearestOnHull(state.frame.hull, state.cam.x, state.cam.y);
+        state.frame.slack = q ? q.d : 0;
+      }
       placeLabels(target);
+      labelsPending = false;
       const across = before.id && state.id && before.id !== state.id;
-      fly(target, level === 3 && before.level === 3 && !across ? 900 : across ? 1500 : 1350);
+      if (opts.fly !== false) fly(target, opts.pull ? 1100 : level === 3 && before.level === 3 && !across ? 900 : across ? 1500 : 1350);
       if (opts.reveal) reveal();
 
       const m = model.find((item) => item.id === state.id);
@@ -1068,16 +1136,434 @@
 
     previous.addEventListener("click", () => step(-1));
     next.addEventListener("click", () => step(1));
-    zoomOut.addEventListener("click", () => {
-      if (state.level === 3) go(2, state.id, -1, {});
-      else go(1, null, -1, { focus: "pick" });
-    });
+    zoomInButton.addEventListener("click", () => zoomBy(1.6));
+    zoomOutButton.addEventListener("click", () => zoomBy(1 / 1.6));
+    resetButton.addEventListener("click", () => go(state.level, state.id, state.index, {}));
+    allButton.addEventListener("click", () => go(1, null, -1, { focus: "pick" }));
     mount.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && state.level > 1) {
         event.preventDefault();
         up();
+      } else if ((event.key === "+" || event.key === "=") && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault();
+        zoomBy(1.4);
+      } else if ((event.key === "-" || event.key === "_") && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault();
+        zoomBy(1 / 1.4);
       }
     });
+
+    /* -- Exploring freely: drag, edge panning, wheel and pinch zoom --
+       The camera stays inside a frame around the whole sky, and zooming far enough
+       out of a moment or a path pulls back to the level above it. */
+
+    const motion = { raf: 0, last: 0, vx: 0, vy: 0, goal: 0, ax: 0, ay: 0, px: 0, py: 0, inside: false, edgeSince: 0, drag: false, settle: 0 };
+    let labelsPending = false;
+    let lastPageScroll = 0;
+    window.addEventListener("scroll", () => (lastPageScroll = performance.now()), { passive: true });
+
+    function viewRect(cam) {
+      const { W, H } = size();
+      return { x: cam.x - cam.fx / cam.s, y: cam.y - cam.fy / cam.s, w: W / cam.s, h: H / cam.s };
+    }
+
+    // How far the camera may roam: the whole sky on the overview, the chosen path once inside it.
+    function setFrame(level, id, index) {
+      if (!state.home) return;
+      const grow = (r, k) => ({ x: r.x - r.w * k, y: r.y - r.h * k, w: r.w * (1 + 2 * k), h: r.h * (1 + 2 * k) });
+      if (level === 1 || !id) {
+        state.frame = grow(viewRect(state.home), 0.06);
+        return;
+      }
+      // Inside a path, the middle of the map stays over that path's stars, or just beyond its outline.
+      state.frame = { hull: model.find((m) => m.id === id).hull, slack: 0 };
+    }
+
+    function nearestOnHull(poly, x, y) {
+      let inside = poly.length > 2;
+      let best = null;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        if ((b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x) < 0) inside = false;
+        const len = (b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1;
+        const t = clamp(((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / len, 0, 1);
+        const q = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) };
+        const d = Math.hypot(x - q.x, y - q.y);
+        if (!best || d < best.d) best = { x: q.x, y: q.y, d };
+      }
+      return inside ? null : best;
+    }
+
+    function bound(cam) {
+      const F = state.frame;
+      if (!F) return cam;
+      if (F.hull) {
+        const a = mapArea();
+        const reach = Math.max((Math.min(a.w, a.h) * 0.22) / cam.s, F.slack);
+        const q = nearestOnHull(F.hull, cam.x, cam.y);
+        if (q && q.d > reach) {
+          cam.x = q.x + ((cam.x - q.x) * reach) / q.d;
+          cam.y = q.y + ((cam.y - q.y) * reach) / q.d;
+        }
+        // Once the camera is back near the path, the allowance shrinks to normal.
+        if (q && q.d < F.slack) F.slack = q.d;
+        return cam;
+      }
+      const { W, H } = size();
+      const axis = (c, f, px, lo, len) => {
+        const span = px / cam.s;
+        if (span >= len) return lo + (len - span) / 2 + f / cam.s;
+        return clamp(c, lo + f / cam.s, lo + len - (px - f) / cam.s);
+      };
+      cam.x = axis(cam.x, cam.fx, W, F.x, F.w);
+      cam.y = axis(cam.y, cam.fy, H, F.y, F.h);
+      return cam;
+    }
+
+    function limits() {
+      const home = state.home.s;
+      return { min: home * (state.level === 1 ? 1 : 0.85), max: Math.max(3.2, home * 4) };
+    }
+
+    function mapArea() {
+      const { W, H } = size();
+      return state.level === 3 && wide.matches ? { x: 0, y: 0, w: W * 0.6, h: H } : { x: 0, y: 0, w: W, h: H };
+    }
+
+    function halt() {
+      cancelAnimationFrame(motion.raf);
+      motion.raf = 0;
+      motion.vx = motion.vy = 0;
+      motion.goal = 0;
+    }
+
+    function wake() {
+      if (motion.raf || state.anim || !state.cam) return;
+      motion.last = performance.now();
+      motion.raf = requestAnimationFrame(tick);
+    }
+
+    // The visitor takes the camera: stop any flight that is under way.
+    function takeOver() {
+      if (state.anim) {
+        cancelAnimationFrame(state.anim);
+        state.anim = 0;
+        stage.classList.remove("is-moving");
+      }
+      stage.classList.add("is-explored");
+    }
+
+    function settleSoon() {
+      clearTimeout(motion.settle);
+      motion.settle = setTimeout(() => {
+        if (motion.raf || state.anim || motion.drag || pinch) return;
+        // Never move a label out from under someone about to click it.
+        if (state.hot) {
+          labelsPending = true;
+          return;
+        }
+        labelsPending = false;
+        placeLabels(state.cam);
+      }, 180);
+    }
+
+    function zoomBy(factor, ax, ay) {
+      if (!state.cam) return;
+      takeOver();
+      const area = mapArea();
+      const lim = limits();
+      motion.goal = clamp((motion.goal || state.cam.s) * factor, lim.min, lim.max);
+      motion.ax = ax === undefined ? area.x + area.w / 2 : ax;
+      motion.ay = ay === undefined ? area.y + area.h / 2 : ay;
+      wake();
+    }
+
+    // Edge panning: near the rim of the map the camera drifts that way, faster nearer the edge.
+    function edgePush(now) {
+      if (!motion.inside || motion.drag || pinch || state.level === 1 || state.hot || reduceMotion.matches || !state.visible) {
+        motion.edgeSince = 0;
+        return null;
+      }
+      const a = mapArea();
+      const zone = clamp(Math.min(a.w, a.h) * 0.13, 36, 120);
+      const lean = (v, lo, hi) => {
+        if (v < lo + zone) return -Math.pow(clamp((lo + zone - v) / zone, 0, 1), 2);
+        if (v > hi - zone) return Math.pow(clamp((v - hi + zone) / zone, 0, 1), 2);
+        return 0;
+      };
+      const x = motion.px > a.x + a.w ? 0 : lean(motion.px, a.x, a.x + a.w);
+      const y = motion.px > a.x + a.w ? 0 : lean(motion.py, a.y, a.y + a.h);
+      if (!x && !y) {
+        motion.edgeSince = 0;
+        return null;
+      }
+      if (!motion.edgeSince) motion.edgeSince = now;
+      // A short pause first, so passing through the edge on the way somewhere does nothing.
+      const ramp = clamp((now - motion.edgeSince - 280) / 500, 0, 1);
+      return { x: x * 0.55 * ramp, y: y * 0.55 * ramp, waiting: ramp === 0 };
+    }
+
+    function tick(now) {
+      motion.raf = 0;
+      if (state.anim || !state.cam) return;
+      const dt = clamp(now - motion.last, 1, 48);
+      motion.last = now;
+      const cam = Object.assign({}, state.cam);
+      let busy = false;
+      let zoomed = false;
+
+      if (motion.goal) {
+        const s0 = cam.s;
+        let s1 = reduceMotion.matches ? motion.goal : s0 + (motion.goal - s0) * (1 - Math.exp(-dt / 90));
+        if (Math.abs(motion.goal - s1) / motion.goal < 0.003) {
+          s1 = motion.goal;
+          motion.goal = 0;
+        } else busy = true;
+        const wx = cam.x + (motion.ax - cam.fx) / s0;
+        const wy = cam.y + (motion.ay - cam.fy) / s0;
+        cam.s = s1;
+        cam.x = wx - (motion.ax - cam.fx) / s1;
+        cam.y = wy - (motion.ay - cam.fy) / s1;
+        zoomed = true;
+      }
+
+      if (!motion.drag && (motion.vx || motion.vy)) {
+        cam.x -= (motion.vx * dt) / cam.s;
+        cam.y -= (motion.vy * dt) / cam.s;
+        const decay = Math.exp(-dt / 320);
+        motion.vx *= decay;
+        motion.vy *= decay;
+        if (Math.hypot(motion.vx, motion.vy) < 0.01) motion.vx = motion.vy = 0;
+        else busy = true;
+      }
+
+      const push = edgePush(now);
+      if (push) {
+        cam.x += (push.x * dt) / cam.s;
+        cam.y += (push.y * dt) / cam.s;
+      }
+
+      const free = { x: cam.x, y: cam.y };
+      bound(cam);
+      if (cam.x !== free.x) motion.vx = 0;
+      if (cam.y !== free.y) motion.vy = 0;
+      const moved = cam.x !== state.cam.x || cam.y !== state.cam.y || cam.s !== state.cam.s;
+      if (push && (push.waiting || moved)) busy = true;
+      if (moved) apply(cam);
+      if (zoomed) checkLevel(now);
+      if (state.anim) return;
+      if (busy) motion.raf = requestAnimationFrame(tick);
+      if (moved) settleSoon();
+    }
+
+    // Zoom thresholds between levels, with a gap between them so a level never flickers.
+    function thresholds(id) {
+      const home = state.home.s;
+      const s2 = camFor(2, id).s;
+      const span = Math.max(s2 - home, home * 0.3);
+      return { up: Math.max(home + span * 0.7, s2 * 0.85), down: Math.max(home + span * 0.36, s2 * 0.66) };
+    }
+
+    function nearestPath(cam) {
+      const a = mapArea();
+      const wx = cam.x + (a.x + a.w / 2 - cam.fx) / cam.s;
+      const wy = cam.y + (a.y + a.h / 2 - cam.fy) / cam.s;
+      let best = null;
+      model.forEach((m) =>
+        m.stars.forEach((star) => {
+          const d = Math.hypot(star.x - wx, star.y - wy);
+          if (!best || d < best.d) best = { d, id: m.id };
+        })
+      );
+      return best && best.d < 280 ? best.id : null;
+    }
+
+    function checkLevel(now) {
+      if (now < state.lock || !state.cam) return;
+      const s = state.cam.s;
+      const pull = (level, id) => {
+        state.lock = now + 1300;
+        go(level, id, -1, { pull: true });
+      };
+      if (state.level > 1) {
+        const t = thresholds(state.id);
+        if (state.level === 3) {
+          const out = Math.min(camFor(3, state.id, state.index).s * 0.75, camFor(2, state.id).s * 0.97);
+          if (out > t.down && s < out) return pull(2, state.id);
+        }
+        if (s < t.down) pull(1, null);
+        return;
+      }
+      const id = nearestPath(state.cam);
+      if (id && s > thresholds(id).up) {
+        state.lock = now + 500;
+        go(2, id, -1, { fly: false });
+      }
+    }
+
+    const spot = (event) => {
+      const r = view.getBoundingClientRect();
+      return { x: event.clientX - r.left, y: event.clientY - r.top };
+    };
+    const pointers = new Map();
+    let press = null;
+    let pinch = null;
+    let swallow = false;
+
+    view.addEventListener("pointerdown", (event) => {
+      if (!state.cam || (event.pointerType === "mouse" && event.button !== 0)) return;
+      const p = spot(event);
+      pointers.set(event.pointerId, p);
+      state.engaged = true;
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: state.cam.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+        press = null;
+        motion.drag = false;
+        takeOver();
+        halt();
+        pointers.forEach((_, id) => {
+          try { view.setPointerCapture(id); } catch (error) { /* the pointer is already gone */ }
+        });
+        return;
+      }
+      // On a phone, one finger on the overview still scrolls the page.
+      if (event.pointerType === "touch" && state.level === 1) return;
+      press = { id: event.pointerId, x: p.x, y: p.y, lx: p.x, ly: p.y, lt: event.timeStamp, vx: 0, vy: 0, dragging: false };
+    });
+
+    view.addEventListener("pointermove", (event) => {
+      const p = spot(event);
+      if (event.pointerType === "mouse") {
+        motion.px = p.x;
+        motion.py = p.y;
+        motion.inside = true;
+      }
+      if (pointers.has(event.pointerId)) pointers.set(event.pointerId, p);
+
+      if (pinch && pointers.size >= 2) {
+        const [a, b] = [...pointers.values()];
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const lim = limits();
+        const cam = Object.assign({}, state.cam);
+        const s1 = clamp((pinch.s * (Math.hypot(a.x - b.x, a.y - b.y) || 1)) / pinch.d, lim.min, lim.max);
+        const wx = cam.x + (pinch.mx - cam.fx) / cam.s;
+        const wy = cam.y + (pinch.my - cam.fy) / cam.s;
+        cam.s = s1;
+        cam.x = wx - (mx - cam.fx) / s1;
+        cam.y = wy - (my - cam.fy) / s1;
+        pinch.mx = mx;
+        pinch.my = my;
+        apply(bound(cam));
+        return;
+      }
+
+      if (press && event.pointerId === press.id) {
+        if (!press.dragging) {
+          if (Math.hypot(p.x - press.x, p.y - press.y) < 6) return;
+          press.dragging = true;
+          motion.drag = true;
+          takeOver();
+          halt();
+          view.classList.add("is-dragging");
+          try { view.setPointerCapture(event.pointerId); } catch (error) { /* the pointer is already gone */ }
+        }
+        const dx = p.x - press.lx;
+        const dy = p.y - press.ly;
+        const dt = Math.max(1, event.timeStamp - press.lt);
+        press.vx = 0.7 * (dx / dt) + 0.3 * press.vx;
+        press.vy = 0.7 * (dy / dt) + 0.3 * press.vy;
+        press.lx = p.x;
+        press.ly = p.y;
+        press.lt = event.timeStamp;
+        const cam = Object.assign({}, state.cam);
+        cam.x -= dx / cam.s;
+        cam.y -= dy / cam.s;
+        apply(bound(cam));
+        return;
+      }
+
+      if (event.pointerType === "mouse") wake();
+    });
+
+    function release(event) {
+      pointers.delete(event.pointerId);
+      if (pinch) {
+        if (pointers.size < 2) {
+          pinch = null;
+          press = null;
+          swallow = true;
+          setTimeout(() => (swallow = false), 0);
+          checkLevel(performance.now());
+          settleSoon();
+        }
+        return;
+      }
+      if (!press || event.pointerId !== press.id) return;
+      if (press.dragging) {
+        // A drag is never a click on whatever it ended over.
+        swallow = true;
+        setTimeout(() => (swallow = false), 0);
+        view.classList.remove("is-dragging");
+        motion.drag = false;
+        if (!reduceMotion.matches && event.type === "pointerup" && event.timeStamp - press.lt < 90) {
+          motion.vx = clamp(press.vx, -3, 3);
+          motion.vy = clamp(press.vy, -3, 3);
+        }
+        wake();
+        settleSoon();
+      }
+      press = null;
+      motion.drag = false;
+    }
+    view.addEventListener("pointerup", release);
+    view.addEventListener("pointercancel", release);
+    view.addEventListener("click", (event) => {
+      if (!swallow) return;
+      event.stopPropagation();
+      event.preventDefault();
+      swallow = false;
+    }, true);
+
+    view.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "mouse") return;
+      motion.inside = false;
+      motion.edgeSince = 0;
+      if (state.level === 1) state.engaged = false;
+    });
+
+    // The wheel zooms only once someone is clearly using the map, never while they scroll past it.
+    view.addEventListener("wheel", (event) => {
+      if (!state.cam) return;
+      const now = performance.now();
+      const pinching = event.ctrlKey; // a trackpad pinch arrives as a wheel event with Ctrl held
+      if (pinching) event.preventDefault();
+      if (now < state.lock) {
+        event.preventDefault();
+        return;
+      }
+      if (!pinching && ((state.level === 1 && !state.engaged) || now - lastPageScroll < 450)) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+      const dy = clamp(event.deltaY * unit, -160, 160);
+      if (!dy) return;
+      const factor = Math.exp(-dy * (pinching ? 0.01 : 0.0022));
+      // All the way out on the overview: let the page scroll on.
+      if (factor < 1 && state.level === 1 && (motion.goal || state.cam.s) <= limits().min * 1.001) return;
+      event.preventDefault();
+      const p = spot(event);
+      zoomBy(factor, p.x, p.y);
+    }, { passive: false });
+
+    // Rest the decorative animation whenever the map is off screen.
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        state.visible = entries[0].isIntersecting;
+        mount.classList.toggle("is-asleep", !state.visible);
+        if (!state.visible) halt();
+      }).observe(view);
+    }
 
     /* -- Size: rebuild when the shape of the view changes, re-aim the camera always -- */
 
@@ -1096,6 +1582,8 @@
       }
       state.home = camFor(1);
       const target = camFor(state.level, state.id, state.index);
+      setFrame(state.level, state.id, state.index);
+      halt();
       cancelAnimationFrame(state.anim);
       state.anim = 0;
       stage.classList.remove("is-moving");

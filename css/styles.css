@@ -249,6 +249,42 @@ button {
   color: var(--ink);
 }
 
+/* LinkedIn, in LinkedIn's own blue in both themes */
+.btn-linkedin {
+  background: #0a66c2;
+  color: #fff;
+  transition: background-color 200ms ease;
+}
+
+.btn-linkedin:hover {
+  background: #004182;
+  color: #fff;
+}
+
+.btn-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The three opening actions: one row where they fit, otherwise one full-width column */
+.actions.hero-actions {
+  gap: 0.75rem;
+}
+
+/* Stack them, full width, whenever the text column is too narrow for one row */
+.intro-copy {
+  container-type: inline-size;
+}
+
+@container (max-width: 559px) {
+  .actions.hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+}
+
 .btn-secondary:hover {
   background: var(--ink);
   color: var(--bg);
@@ -1556,41 +1592,6 @@ button {
   margin-top: 1.25rem;
 }
 
-.edu-more summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.1rem 2rem;
-  min-height: 2.75rem;
-  padding-block: 0.25rem;
-  list-style: none;
-  cursor: pointer;
-}
-
-.edu-more summary::-webkit-details-marker {
-  display: none;
-}
-
-.edu-more summary .row-title::after {
-  content: "Show details";
-  margin-left: 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-color: var(--accent-soft);
-  text-underline-offset: 0.3em;
-}
-
-.edu-more[open] summary .row-title::after {
-  content: "Hide details";
-}
-
-.edu-more p {
-  margin-top: 0.4rem;
-}
-
 /* Footer: centered, ending in a short dedication */
 .site-footer--closing {
   padding-block: 3.5rem 2.75rem;
@@ -1646,18 +1647,50 @@ button {
   --muted: #8e99ab;
   --accent: var(--c-faith);
   --accent-soft: rgba(197, 164, 109, 0.6);
+  /* Dusk: the page's own background darkens into the night sky over --fade, and lightens again after */
+  --fade: clamp(5.5rem, 14vw, 12rem);
+  --d1: #efebe3;
+  --d2: #d7d4ce;
+  --d3: #a9adb5;
+  --d4: #6e7787;
+  --d5: #3b475c;
+  --d6: #19243a;
   position: relative;
   overflow: hidden;
   overflow: clip; /* clip, not hide, so the sky can stay in view beside a long moment */
-  padding-block: clamp(3rem, 7vw, 5rem) clamp(3.5rem, 8vw, 5.5rem);
-  background: var(--sky);
+  /* The fade out reaches a little into the empty space above the next section */
+  margin-bottom: calc(var(--fade) * -0.3);
+  padding-block: calc(var(--fade) + clamp(1.5rem, 4vw, 2.5rem)) calc(var(--fade) + clamp(2rem, 5vw, 3rem));
+  background: linear-gradient(
+    180deg,
+    var(--bg) 0, var(--d1) calc(var(--fade) * .15), var(--d2) calc(var(--fade) * .3), var(--d3) calc(var(--fade) * .45), var(--d4) calc(var(--fade) * .6), var(--d5) calc(var(--fade) * .75), var(--d6) calc(var(--fade) * .88),
+    var(--sky) var(--fade), var(--sky) calc(100% - var(--fade)),
+    var(--d6) calc(100% - var(--fade) * .88), var(--d5) calc(100% - var(--fade) * .75), var(--d4) calc(100% - var(--fade) * .6), var(--d3) calc(100% - var(--fade) * .45), var(--d2) calc(100% - var(--fade) * .3), var(--d1) calc(100% - var(--fade) * .15), var(--bg) 100%
+  );
   color: var(--sky-text);
+  scroll-margin-top: calc(var(--fade) * -0.6);
+}
+
+[data-theme="dark"] .journey {
+  --d1: #0b1320;
+  --d2: #0a1220;
+  --d3: #0a1220;
+  --d4: #09121f;
+  --d5: #09111f;
+  --d6: #08111f;
+}
+
+.journey + .section {
+  border-top-color: transparent;
 }
 
 .journey-sky {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Stars come out only as the sky darkens */
+  -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--fade) * 0.4), #000 calc(var(--fade) * 1.05), #000 calc(100% - var(--fade) * 1.05), transparent calc(100% - var(--fade) * 0.4));
+  mask-image: linear-gradient(180deg, transparent calc(var(--fade) * 0.4), #000 calc(var(--fade) * 1.05), #000 calc(100% - var(--fade) * 1.05), transparent calc(100% - var(--fade) * 0.4));
 }
 
 .journey-sky svg {
@@ -1722,39 +1755,101 @@ button {
   color: var(--muted);
 }
 
-.c-zoom-out {
-  padding-right: 0;
+/* Zoom out, zoom in, reset, and the way back to all three paths */
+.c-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin-left: auto;
+}
+
+.c-ctl {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  color: var(--sky-text);
+  cursor: pointer;
+  transition: color 200ms ease, border-color 200ms ease;
+}
+
+.c-ctl:hover {
+  border-color: var(--sky-line);
   color: var(--sky-ink);
 }
 
-.c-zoom-icon {
+.c-ctl:focus-visible {
+  outline: 2px solid var(--sky-ink);
+  outline-offset: 1px;
+}
+
+.c-ic {
   position: relative;
-  width: 0.85rem;
-  height: 0.85rem;
+  display: block;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.c-ic::before,
+.c-ic::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+
+.c-ic-minus::before,
+.c-ic-plus::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  margin-top: -0.75px;
+}
+
+.c-ic-plus::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1.5px;
+  margin-left: -0.75px;
+}
+
+.c-ic-reset {
+  width: 0.8125rem;
+  height: 0.8125rem;
   border: 1.5px solid currentColor;
   border-radius: 50%;
 }
 
-.c-zoom-icon::before {
-  content: "";
-  position: absolute;
+.c-ic-reset::before {
   left: 50%;
   top: 50%;
-  width: 0.4rem;
-  height: 1.5px;
-  background: currentColor;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
   transform: translate(-50%, -50%);
 }
 
-.c-zoom-icon::after {
-  content: "";
-  position: absolute;
-  right: -0.3rem;
-  bottom: -0.3rem;
-  width: 0.35rem;
-  height: 1.5px;
-  background: currentColor;
-  transform: rotate(45deg);
+.c-all {
+  margin-left: 0.5rem;
+  padding-right: 0;
+  font-size: 0.875rem;
+  color: var(--sky-ink);
+}
+
+.c-all[hidden] {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .c-ctl {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 /* The sky: an SVG the camera moves over, with buttons and labels laid on top */
@@ -1768,6 +1863,42 @@ button {
   position: relative;
   height: var(--sky-h);
   overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.c-stage:not([data-level="1"]) .c-view {
+  touch-action: none;
+}
+
+.c-view.is-dragging,
+.c-view.is-dragging * {
+  cursor: grabbing;
+}
+
+.c-tip {
+  position: absolute;
+  left: 0.25rem;
+  bottom: 0.6rem;
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.c-stage:not([data-level="1"]) .c-tip {
+  opacity: 0.9;
+  transition-delay: 1.4s;
+}
+
+.c-stage.is-explored .c-tip {
+  opacity: 0;
+  transition-delay: 0s;
 }
 
 .c-sky {
@@ -1790,8 +1921,15 @@ button {
   pointer-events: none;
 }
 
-.c-far circle {
+.c-far circle,
+.c-mid circle,
+.c-deep circle {
   fill: var(--c-academics);
+}
+
+/* Fine detail that comes out as the camera moves in */
+.c-deep {
+  opacity: calc(var(--z, 0) * 0.9);
 }
 
 .c-const {
@@ -1887,14 +2025,83 @@ button {
   opacity: 0.35;
 }
 
+.c-st-glow,
+.c-st-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 400ms ease, opacity 400ms ease, fill 400ms ease;
+}
+
+.c-st.is-hot .c-st-glow {
+  transform: scale(1.5);
+}
+
+.c-st.is-hot .c-st-core {
+  fill: #fff;
+  transform: scale(1.2);
+}
+
 .c-st.is-hot .c-st-ring,
 .c-christ.is-hot .c-st-ring {
   opacity: 0.6;
 }
 
+.c-const.is-active .c-lines .is-hot {
+  stroke-opacity: 1;
+}
+
+/* The selected star: a clear ring, unlike the soft glow of the key moments */
 .c-st.is-selected .c-st-ring,
 .c-christ.is-selected .c-st-ring {
   opacity: 1;
+  stroke-width: 1.5px;
+}
+
+.c-st.is-selected .c-st-core {
+  fill: #fff;
+}
+
+.c-st-halo {
+  --lo: 0.35;
+  --hi: 0.7;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: var(--lo);
+  animation: c-halo var(--dur, 6.4s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.c-const[data-path="faith"] .c-st-halo {
+  --lo: 0.5;
+  --hi: 0.95;
+}
+
+.c-st.is-key .c-st-core {
+  transform: scale(1.2);
+}
+
+.c-st.is-key.is-hot .c-st-core {
+  transform: scale(1.35);
+}
+
+@keyframes c-halo {
+  0%,
+  100% {
+    opacity: var(--lo);
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: var(--hi);
+    transform: scale(1.12);
+  }
+}
+
+.c-star-btn.is-hot .c-name {
+  text-decoration-color: var(--c);
+}
+
+.c-star-btn.is-hot .c-when {
+  filter: brightness(1.25);
 }
 
 /* Smaller stars, faint in the overview, brighter once you are inside a constellation */
@@ -1946,11 +2153,29 @@ button {
   stroke: #f4dfb2;
 }
 
+/* Christ, my cornerstone: layered light that breathes slowly */
+.c-christ-aura,
 .c-christ-glow,
+.c-christ-inner,
 .c-flare {
   transform-box: fill-box;
   transform-origin: center;
-  animation: c-breathe 7s ease-in-out infinite;
+}
+
+.c-christ-aura {
+  animation: c-aura 6s ease-in-out infinite;
+}
+
+.c-christ-glow {
+  animation: c-breathe 6s ease-in-out -1.5s infinite;
+}
+
+.c-christ-inner {
+  animation: c-breathe 6s ease-in-out -3s infinite;
+}
+
+.c-flare {
+  animation: c-flare 6s ease-in-out infinite;
 }
 
 .tw {
@@ -1959,8 +2184,34 @@ button {
 
 @keyframes c-breathe {
   50% {
-    opacity: 0.78;
+    opacity: 0.8;
+    transform: scale(1.05);
   }
+}
+
+@keyframes c-aura {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes c-flare {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* Off screen, the sky rests */
+.constellation.is-asleep *,
+.constellation.is-asleep *::before {
+  animation-play-state: paused !important;
 }
 
 @keyframes c-twinkle {
@@ -2406,10 +2657,23 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .tw,
+  .c-christ-aura,
   .c-christ-glow,
+  .c-christ-inner,
   .c-flare,
+  .c-st-halo,
   .c-panel {
     animation: none;
+  }
+
+  .c-st-halo {
+    opacity: var(--hi);
+  }
+
+  .c-st-glow,
+  .c-st-core,
+  .c-tip {
+    transition: none;
   }
 
   .c-const,
