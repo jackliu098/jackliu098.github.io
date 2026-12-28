@@ -8,3 +8,10 @@ review
 worker
 wrangler.jsonc
 README.md
+
+# Private reference files from content packages, should one ever be copied in.
+reference
+START-HERE.md
+asset-map.csv
+transcript.txt
+.DS_Store

@@ -15,7 +15,8 @@
 
    Written directly in index.html instead: the introduction and Psalm 115:1,
    the My journey introduction, the Faith statement, the Rethinking
-   Networking reflection, Beyond finance, Contact, and the footer.
+   Networking reflection, Beyond finance (with the tennis photos), Contact,
+   and the footer. The full testimony is testimony.html.
    ========================================================================== */
 
 // Links a journey moment to a chapter of testimony.html.
@@ -43,17 +44,16 @@ window.SITE = {
   },
 
   /* ---- Where I am today -----------------------------------------------------
-     Rewrite this at the end of each semester. `closing` is shown as a
-     larger italic line at the end. */
+     Rewrite this at the end of each semester. */
   today: {
     written: "December 2026",
     paragraphs: [
       "I recently finished my first semester at Rutgers Business School with a 4.0 GPA. While I'm incredibly grateful for how the semester went academically, what I'm most thankful for are the friendships I've developed and everything I've learned from the people around me.",
-      "Through my classes, student organizations, and Christian fellowships, I've had the opportunity to meet people from different backgrounds, hear their stories, and learn from perspectives I hadn't previously considered. Some of the most meaningful conversations I've had this semester have come from simply sitting down with someone and getting to know them.",
+      "One of my favorite things about this semester has been getting to know the people around me. Whether it was through my classes, clubs, fellowships, or simply asking someone to grab coffee, I've learned so much from hearing about other people's experiences, the decisions they've made, and the ways God has worked in their lives. I've especially appreciated the upperclassmen who have taken time out of their schedules to get to know me, answer my questions, and share what they've learned throughout college.",
       "Spiritually, these past few months have been some of the most transformative of my life. I've developed a genuine excitement for studying Scripture, spending time in prayer, and understanding how God calls me to live. Through InterVarsity and Epic Christian Fellowship, I've experienced a community that has challenged, encouraged, and loved me in ways I'm still learning to extend to others.",
       "Looking toward the spring, I'm excited to continue growing in my faith, serve within my fellowships, deepen my understanding of finance, and build upon the relationships I've been blessed with.",
+      "When I first came to Rutgers, I never imagined that in a single semester, God would answer prayers I had been bringing before Him for years.",
     ],
-    closing: "When I first came to Rutgers, I never imagined that in a single semester, God would answer prayers I had been bringing before Him for years.",
     facts: [],          // optional short figures, e.g. { value: "4.00", label: "GPA" }
   },
 
@@ -70,6 +70,8 @@ window.SITE = {
        imageAlt: "What the photo shows",
        verse: { text: "Scripture text", ref: "Book 1:1 · ESV" },   // optional
        link: { label: "Read more", href: "#faith" },     // optional
+       links: [ chapter("making-room"), { label: "Watch", href: "testimony.html#selah-video", video: "selah-dialog" } ],
+                                                         // optional, instead of `link`; `video` opens that player
        future: true,                                     // for moments still ahead
      },
 
@@ -85,82 +87,72 @@ window.SITE = {
         milestones: [
           {
             when: "Childhood",
-            title: "Growing Up in the Church",
-            text: "I grew up watching my parents and my two older brothers devote so much of their lives to serving God. For years, I took for granted how much of my life revolved around church.",
+            title: "Growing Up in Church",
+            text: "Ever since I was a child, my parents have brought me to church. Both of my parents and my two older brothers were incredibly involved in serving. For the longest time, however, I never really took my own faith seriously.",
+            image: "assets/photos/church-skit.webp",
+            imageAlt: "Jack as a boy in a white robe, taking part in a church skit beside two others in costume",
             link: chapter("growing-up"),
           },
           {
             when: "Middle school",
-            title: "Witnessing Worship",
-            text: "In middle school, I remember seeing students my age, some even younger, praising God with their entire hearts. I began to want that same relationship with Him for myself.",
+            title: "My First Youth Retreats",
+            text: "I remember going on youth retreats and seeing people my age, some even younger than me, praising God with their entire hearts. I began wondering what it would look like for me to have that same relationship with Him.",
             link: chapter("growing-up"),
           },
           {
             when: "Ninth grade",
-            title: "A Desire to Serve",
-            text: "I looked up to the upperclassmen at my church. Seeing how much they loved Christ and the people around them inspired me to join the worship and AV teams in ninth grade.",
+            title: "Beginning to Serve",
+            text: "There were so many upperclassmen at my church whom I looked up to. They served with such a passion and love for Christ, and I wanted to be able to do the same. In ninth grade, I began serving on both the worship and AV teams.",
             link: chapter("a-desire-to-serve"),
           },
           {
-            when: "Eleventh grade",
-            title: "The Departure of Mentors",
-            text: "By my junior year, many of the older students I admired had graduated. I missed serving alongside them, and I started to feel alone.",
-            link: chapter("a-desire-to-serve"),
-          },
-          {
-            when: "Senior year",
-            title: "A Season of Burnout",
-            text: "I wanted everything to go perfectly and to be done my way. By senior year, I was exhausted and struggling to remember why I had been so excited to serve.",
+            when: "Junior and senior year",
+            title: "Losing Sight of Why I Served",
+            text: "As many of the upperclassmen I looked up to graduated, I began feeling increasingly alone. I was serving on worship, AV, welcome, and events teams, and I wanted everything to go perfectly and be done my way. By senior year, I was incredibly burnt out. I struggled to understand how I could spend so much time serving God yet feel so distant from Him.",
             link: chapter("burnout"),
           },
           {
             when: "High school",
-            title: "Years of Prayer",
-            text: "For much of high school, I prayed almost every night for a fellowship of people who feared God, loved Him, and wanted to grow closer to Him together.",
+            title: "Praying for Fellowship",
+            text: "For most of high school, I prayed almost every night that God would provide me with a fellowship of people who genuinely feared Him, loved Him, and desired to grow closer to Him together. There were times when I wondered whether I would ever experience that kind of community.",
             link: chapter("burnout"),
           },
           {
             when: "Fall 2026",
-            title: "An Answer to Prayer",
-            text: "When I came to Rutgers, I honestly didn't expect things to be much different. Through InterVarsity and Epic, I met people who took time to get to know me and encouraged me to seek Christ.",
+            title: "Finding Community at Rutgers",
+            text: "Coming into Rutgers, I honestly didn't expect things to be much different. Yet within my first semester, I found myself surrounded by people who were excited to study God's Word, worship together, and get to know one another. Through InterVarsity and Epic, I began experiencing something I had spent years praying for.",
             link: chapter("answer-to-prayer"),
           },
           {
             when: "Fall 2026",
             title: "Sharing My Testimony",
-            text: "I started sharing parts of my testimony I'd kept to myself for years. Through those conversations, God began changing how I saw myself and the people around me.",
-            image: "assets/selah/poster.jpg",
-            imageAlt: "Jack at the microphone, sharing his testimony at InterVarsity",
+            text: "For the first time, I began sharing parts of my life that I had kept to myself for years. I remember feeling so incredibly convicted after one of those conversations, yet so refreshed and relieved at the same time. Since then, I've developed such an appreciation for hearing other people's testimonies.",
             link: chapter("answer-to-prayer"),
           },
           {
             when: "Fall 2026",
-            title: "Rediscovering Scripture",
-            text: "I used to wonder how necessary it was to read my Bible. Now I find myself looking forward to opening it and seeing what God has to teach me.",
+            title: "Opening My Bible",
+            text: "There was a time in my life when I genuinely questioned whether reading the Bible was necessary for my faith. Today, I find myself excited to open my Bible, take notes, and ask questions. It amazes me how many of the answers I'd been looking for were right in front of me the entire time.",
             link: chapter("answer-to-prayer"),
           },
           {
-            when: "Selah · Fall 2026",
-            title: "Simply Being Present",
-            text: "At Selah, I looked up from studying for my supply chain midterm and saw everyone studying in their bunk beds. We barely spoke. For once, I felt like I could just be there.",
-            link: chapter("making-room"),
-          },
-          {
-            when: "Selah · Fall 2026",
-            title: "An Invitation to the Lake",
-            text: "Two friends barged in and asked if I wanted to jump into the lake. After so many retreats where I'd felt alone, it meant so much that they thought to invite me.",
-            link: chapter("making-room"),
-          },
-          {
-            when: "Selah · Fall 2026",
-            title: "Making Room for Jesus",
-            text: "I kept telling myself I'd have time for God once I got my life together. At Selah, I realized I could invite Jesus into the moments I'm already living.",
-            link: chapter("making-room"),
+            when: "Fall 2026 · Lake Champion",
+            title: "Selah — Making Room",
+            text: [
+              "I went into Selah expecting very little. After spending so many retreats feeling disconnected from the people around me, I was surprised to find genuine fellowship in places where I wasn't even looking for it, whether that was studying for a midterm alongside friends in our bunk beds or being invited to jump into the lake.",
+              "The theme of our retreat was Make Room. That weekend, God reminded me that I didn't have to wait until I had my life together to make room for Him. I could invite Him into the moments I was already living.",
+            ],
+            image: "assets/selah/poster.jpg",
+            imageAlt: "Jack at the microphone, sharing his Selah testimony at InterVarsity",
+            links: [
+              chapter("making-room"),
+              { label: "Watch my Selah testimony · 8:10", href: "testimony.html#selah-video", video: "selah-dialog" },
+            ],
           },
           {
             when: "Present",
             title: "Christ, My Cornerstone",
-            text: "God was just as merciful, gracious, and loving during the years I felt most alone as He is today, when I feel surrounded by so much love.",
+            text: "As thankful as I am for the fellowship God has blessed me with, I've realized how much of my faith I had allowed to depend on the people around me. Something I'm continually learning is that God was just as merciful, gracious, and loving during the years I felt most alone as He is today.",
             verse: {
               text: "Christ Jesus himself being the cornerstone, in whom the whole structure, being joined together, grows into a holy temple in the Lord.",
               ref: "Ephesians 2:20–21 · ESV",
@@ -169,9 +161,9 @@ window.SITE = {
             center: true,
           },
           {
-            when: "Future",
-            title: "In His Hands",
-            text: "As much as I desire to understand the path ahead of me, I'm learning to trust the One who sees it in its entirety.",
+            when: "Looking ahead",
+            title: "What's Next?",
+            text: "I genuinely smile whenever someone asks me where I am in my faith today. There is still so much that I don't know about God, and there are so many areas of my life in which I need to grow. I'm excited to continue learning, serving, and seeing how God works in my life and in the lives of the people around me.",
             link: chapter("where-i-am-today"),
             future: true,
           },
@@ -188,14 +180,9 @@ window.SITE = {
             text: "My father travels to business meetings across Europe and Asia, and his example made me want a career in business.",
           },
           {
-            when: "2022",
-            title: "Choosing Business",
-            text: "When I was choosing a high school program, the Business Administration Magnet Program at Marlboro High School stood out.",
-          },
-          {
             when: "High school",
             title: "Discovering Investing",
-            text: "The magnet program started me on stocks, portfolios, and Excel. Investing is still one of my main interests.",
+            text: "I became interested in investing because I wanted to understand why people were willing to pay so much for certain businesses and so little for others. The more I learned about financial statements, valuation, and the stock market, the more questions I found myself asking.",
           },
           {
             when: "2024–2026",
@@ -232,7 +219,7 @@ window.SITE = {
           {
             when: "Present",
             title: "Exploring Asset Management and Equity Research",
-            text: "I want to understand what makes businesses valuable and how investment decisions are made.",
+            text: "I'm particularly interested in understanding how investors develop conviction in their decisions, evaluate risk, and recognize when their original assumptions may have been wrong.",
           },
         ],
       },
@@ -241,7 +228,11 @@ window.SITE = {
         name: "Academics",
         blurb: "My education and intellectual development",
         milestones: [
-          { when: "2022", title: "Marlboro High School", text: "I started high school at Marlboro High School in Marlboro, New Jersey." },
+          {
+            when: "2022",
+            title: "Marlboro High School",
+            text: "When I was in eighth grade, one of the biggest decisions I had to make was which high school program I wanted to pursue. Growing up watching my father travel internationally for business, I became increasingly curious about the work he did. That curiosity eventually led me to Marlboro's Business Administration Magnet Program.",
+          },
           {
             when: "2022–2026",
             title: "Business Administration Magnet Program",
@@ -317,8 +308,11 @@ window.SITE = {
       date: "Fall 2026",
       title: "Selah Retreat at Lake Champion",
       where: "InterVarsity Christian Fellowship · Lake Champion",
-      text: "I went into Selah with very few expectations after years of struggling to find meaningful Christian fellowship. Some of the moments that impacted me most were surprisingly ordinary, from studying alongside friends in our bunk beds to being invited to jump into the lake. Through those experiences, God taught me what it means to make room for others and, most importantly, for Him.",
-      link: { label: "Read my reflection", href: "testimony.html#making-room" },
+      text: "At Selah, I found genuine fellowship in places where I wasn't even looking for it. One of those places was my bunk bed, where I was studying for a supply chain midterm.",
+      image: "assets/photos/selah-lake-champion.webp",
+      imageAlt: "The InterVarsity retreat group gathered on the grass at the edge of Lake Champion",
+      imageFocus: "50% 50%",
+      link: { label: "Read about Selah in my testimony", href: "testimony.html#making-room" },
     },
     {
       date: "October 2026",
@@ -380,7 +374,9 @@ window.SITE = {
 
   /* ---- Experience & service -----------------------------------------------------
      Three groups. One or two sentences per role. `reflection` (optional) is
-     a sentence on what the experience taught you. `note` sits under a group. */
+     a sentence on what the experience taught you. `note` sits under a group.
+     `photos` (optional) shows two photos side by side, a landscape one first:
+       photos: [{ src, alt, caption, width, height, focus: "50% 50%" }] */
   experience: [
     {
       group: "Professional",
@@ -418,6 +414,23 @@ window.SITE = {
           location: "Chicago, IL",
           date: "Jun 2024",
           text: "Represented my church at a national initiative strengthening ties across generations and cultures, and volunteered to address all of the roughly 150 participants about making room for quieter voices to share.",
+          photos: [
+            {
+              src: "assets/photos/tici-pastor-charlie-dates.jpeg",
+              alt: "Jack and friends smiling in a selfie with Pastor Charlie Dates in an auditorium at TICI",
+              caption: "With Pastor Charlie Dates and friends at TICI in Chicago.",
+              width: 720,
+              height: 540,
+            },
+            {
+              src: "assets/photos/tici-closing-prayer.webp",
+              alt: "TICI participants standing in a line around a meeting room, holding hands in prayer",
+              caption: "On our last day at TICI, we all held hands and prayed together.",
+              width: 864,
+              height: 1536,
+              focus: "50% 42%",
+            },
+          ],
         },
       ],
     },

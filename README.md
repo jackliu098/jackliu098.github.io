@@ -5,8 +5,8 @@ Personal site for Jack J. Liu. Plain HTML, CSS, and JavaScript with no build ste
 ## Files
 
 ```
-index.html               The page. The introduction, Faith statement, Beyond finance, and Contact text are written here.
-testimony.html           My testimony, in seven chapters, with the Selah video in chapter 5.
+index.html               The page. The introduction, My journey introduction, Faith statement, Beyond finance, and Contact text are written here.
+testimony.html           My testimony, in seven chapters. Chapter 5 has the Selah photo, the video, and my original written testimony.
 projects/specsight.html  The SpecSight slides, shown one after another.
 404.html                 Shown for broken links.
 css/styles.css           All styling. Colors and fonts are the variables at the top.
@@ -17,7 +17,7 @@ wrangler.jsonc           Tells Cloudflare how to publish the site and run the wo
 .assetsignore            Files in this folder that should not be public on the website.
 assets/
   images/                Portrait and the Rutgers Business School photo.
-  photos/                Photos in Where I am today, Recent ventures, and Beyond finance.
+  photos/                Photos in Where I am today, My journey, Recent ventures, Experience & service, Beyond finance, and the testimony.
   selah/                 The Selah testimony video (under 25 MB), its poster image, and captions.
   resume/                Jack-Liu-Resume.pdf and its preview image.
   projects/              SpecSight presentation PDF and slide images. Future project files go here.
@@ -50,23 +50,31 @@ Most content is in `js/content.js`. Each part has a short comment and, where use
 | Selected work | `work` |
 | Experience & service | `experience` |
 | Schools, GPA, coursework | `education` |
-| Introduction, Psalm 115:1, Faith statement, Rethinking Networking, Beyond finance, Contact, footer, and the photos beside Where I am today and Beyond finance | `index.html` |
+| Introduction, Psalm 115:1, My journey introduction, Faith statement, Rethinking Networking, Beyond finance (with the tennis photos), Contact, footer, and the photo beside Where I am today | `index.html` |
 | The testimony | `testimony.html` |
 | Colors and fonts | top of `css/styles.css` |
 
-**Journey moments.** Each moment needs `when` and `title`. Leave `text` as "" until you have written it; the star still shows its date and title. Add `future: true` to moments still ahead, and they fade into the distance. A moment can also have an `image` or a `verse`, shown beside its text, and `link: chapter("making-room")` links it to a chapter of the testimony.
+**Journey moments.** Each moment needs `when` and `title`. Leave `text` as "" until you have written it; the star still shows its date and title. Add `future: true` to moments still ahead, and they fade into the distance. A moment can also have an `image` or a `verse`, shown beside its text, and `link: chapter("making-room")` links it to a chapter of the testimony. For more than one link, use `links: [ ... ]` instead; a link with `video: "selah-dialog"` opens the Selah video on the page.
 
 **Photos in Recent ventures.** Add `image`, `imageAlt` (what the photo shows), and optionally `imageFocus` to keep part of the photo in view when it is cropped, for example `"50% 60%"` to keep the lower middle.
 
+**Photos in Experience & service.** Add `photos` to an entry: two photos side by side, a landscape (4:3) one first and a portrait (3:4) one second, each with `src`, `alt`, `caption`, `width`, and `height`. `focus` works like `imageFocus`.
+
+**Typography.** Body text is upright Source Sans 3; headings are upright Newsreader. Nothing on the site is italic. Scripture (`<figure class="verse">`) is the only text with special emphasis, so personal statements stay ordinary paragraphs.
+
 **Videos.** Cloudflare will not publish a single file over 25 MB, so shrink a video before adding it.
+
+**Keep private files out.** Content packages come with briefs, reference documents, and drafts (`START-HERE.md`, `asset-map.csv`, `reference/`, transcripts). Don't copy them into this folder: the repository is public. `.gitignore` and `.assetsignore` list those names as a safety net.
 
 **Use exact status words.** "Registered", "Selected for the volunteer team", "Attend events" and "Member" mean different things. Write the one your evidence supports.
 
-**Replace the resume.** Save the new PDF over `assets/resume/Jack-Liu-Resume.pdf`, keeping the name. Then refresh the preview image so it matches:
+**Replace the resume.** Save the new PDF over `assets/resume/Jack-Liu-Resume.pdf`, keeping the name. Then save a matching preview image over `assets/resume/Jack-Liu-Resume-preview.png`, or make one:
 
 ```bash
-sips -s format png assets/resume/Jack-Liu-Resume.pdf --out assets/resume/Jack-Liu-Resume-preview.png -Z 1650
+sips -s format png assets/resume/Jack-Liu-Resume.pdf --out assets/resume/Jack-Liu-Resume-preview.png -Z 2100
 ```
+
+If the image's size changes, update the `width` and `height` on its `<img>` in the Resume section of `index.html` (now 1623 × 2100).
 
 Keep the resume to one page. The Resume section shows that image as a single sheet inside a frame, with nothing to scroll inside it.
 

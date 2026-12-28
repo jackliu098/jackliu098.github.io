@@ -156,12 +156,6 @@
       written.hidden = !today.written;
     }
 
-    const closing = $("#today-closing");
-    if (closing && today.closing) {
-      closing.textContent = today.closing;
-      closing.hidden = false;
-    }
-
     const facts = $("#today-facts");
     if (facts) {
       (today.facts || []).forEach((fact) =>
@@ -230,6 +224,21 @@
     if (section) section.hidden = !hasItems(items);
   }
 
+  /* ---------- Photos side by side (a landscape photo, then a portrait one) ---------- */
+
+  function photoPair(photos) {
+    return el(
+      "div",
+      { class: "photo-pair" },
+      photos.slice(0, 2).map((photo) => {
+        const image = el("img", { src: local(photo.src), width: photo.width, height: photo.height, loading: "lazy", decoding: "async" });
+        image.alt = photo.alt || "";
+        if (photo.focus) image.style.objectPosition = photo.focus;
+        return el("figure", {}, [image, photo.caption && el("figcaption", { text: photo.caption })]);
+      })
+    );
+  }
+
   /* ---------- Experience & service ---------- */
 
   function renderExperience() {
@@ -248,6 +257,7 @@
               el("p", { class: "meta", text: [item.org, item.location].filter(Boolean).join(" · ") }),
               item.text && el("p", { class: "row-text", text: item.text }),
               item.reflection && el("p", { class: "row-reflection", text: item.reflection }),
+              hasItems(item.photos) && photoPair(item.photos),
             ]),
           ])
         );
@@ -599,7 +609,20 @@
       main.appendChild(el("p", { class: "c-detail-when", text: moment.future ? moment.when + " · Still ahead" : moment.when }));
       main.appendChild(el("h4", { class: "c-detail-title", text: moment.title }));
       paragraphs(moment.text).forEach((paragraph) => main.appendChild(el("p", { class: "c-detail-text", text: paragraph })));
-      if (moment.link) main.appendChild(el("p", { class: "c-detail-link" }, [anchor(moment.link.href, moment.link.label, "text-link")]));
+      const momentLinks = (hasItems(moment.links) ? moment.links : [moment.link]).filter((link) => link && link.href);
+      if (momentLinks.length) {
+        main.appendChild(
+          el(
+            "p",
+            { class: "c-detail-link" },
+            momentLinks.map((link) => {
+              const a = anchor(link.href, link.label, "text-link");
+              if (link.video) a.dataset.videoOpen = link.video;
+              return a;
+            })
+          )
+        );
+      }
 
       const previous = el("button", { class: "text-btn", type: "button", disabled: index === 0 }, [el("span", { "aria-hidden": "true", text: "← " }), "Previous"]);
       const next = el("button", { class: "text-btn", type: "button", disabled: index === total - 1 }, ["Next", el("span", { "aria-hidden": "true", text: " →" })]);
@@ -1159,25 +1182,32 @@
 
   /* ---------- Video (the Selah testimony) ---------- */
 
-  // A link with data-video-open="dialog-id" opens that dialog and starts the video.
-  // Without dialog support the link simply goes to the testimony page.
+  // A link with data-video-open="dialog-id" opens that dialog and starts the video. The
+  // click is handled for the whole page, so links drawn later (a journey moment) work too.
+  // Without dialog support, or with a modifier key held, the link goes to the testimony page.
   function initVideo() {
-    $$("[data-video-open]").forEach((trigger) => {
+    let opener = null;
+
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest ? event.target.closest("[data-video-open]") : null;
+      if (!trigger || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const dialog = document.getElementById(trigger.dataset.videoOpen);
       if (!dialog || typeof dialog.showModal !== "function") return;
+      event.preventDefault();
+      opener = trigger;
+      dialog.showModal();
       const video = $("video", dialog);
+      if (video) {
+        const playing = video.play();
+        if (playing && playing.catch) playing.catch(() => {});
+      }
+    });
 
-      trigger.addEventListener("click", (event) => {
-        event.preventDefault();
-        dialog.showModal();
-        if (video) {
-          const playing = video.play();
-          if (playing && playing.catch) playing.catch(() => {});
-        }
-      });
+    $$("dialog.video-dialog").forEach((dialog) => {
+      const video = $("video", dialog);
       dialog.addEventListener("close", () => {
         if (video) video.pause();
-        trigger.focus({ preventScroll: true });
+        if (opener && opener.isConnected) opener.focus({ preventScroll: true });
       });
       $$("[data-dialog-close]", dialog).forEach((button) => button.addEventListener("click", () => dialog.close()));
       // A click on the dimmed backdrop closes it too.
