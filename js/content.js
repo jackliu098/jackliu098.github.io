@@ -48,7 +48,7 @@ window.SITE = {
       "Spiritually, these past few months have been some of the most transformative of my life. I've developed a genuine excitement for studying Scripture, spending time in prayer, and understanding how God calls me to live. Through InterVarsity and Epic Christian Fellowship, I've experienced a community that has challenged, encouraged, and loved me in ways I'm still learning to extend to others.",
       "Looking toward the spring, I'm excited to continue growing in my faith, serve within my fellowships, deepen my understanding of finance, and build upon the relationships I've been blessed with.",
     ],
-    closing: "I genuinely don't think I could have anticipated how much God would teach me in just one semester.",
+    closing: "Coming into Rutgers, I had no idea that God would answer so many of the prayers I had been praying throughout high school in just one semester.",
     facts: [
       { value: "4.00 / 4.00", label: "First-semester GPA" },
       { value: "Finance", label: "Major" },
@@ -142,7 +142,7 @@ window.SITE = {
           {
             when: "November 2026",
             title: "Rethinking Networking",
-            text: "I've been asking myself why I want to meet people, and whether I care about them regardless of what the relationship might lead to.",
+            text: "One question I've begun asking myself: would I be just as interested in getting to know this person if I knew there was nothing I could gain professionally from our relationship?",
             link: { label: "Read the reflection", href: "#rethinking-networking" },
           },
           {
