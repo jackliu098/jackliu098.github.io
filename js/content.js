@@ -2,8 +2,8 @@
    SITE CONTENT
 
    The lists on the site are built from this file: selected work, experience,
-   coursework, involvement, upcoming events, and education. Edit the text
-   between the quotes, save, and publish. No build step.
+   coursework, involvement, upcoming events, education, and your testimony.
+   Edit the text between the quotes, save, and publish. No build step.
 
    Rules of thumb:
      - Every entry sits between { curly braces } and ends with a comma.
@@ -12,7 +12,7 @@
      - Lists are shown in the order they appear here, so put the newest first.
      - An empty list [] hides that part of the page.
 
-   The introduction and the About paragraphs are written in index.html.
+   The introduction, About, and Faith paragraphs are written in index.html.
    ========================================================================== */
 
 window.SITE = {
@@ -120,6 +120,22 @@ window.SITE = {
      team, or the organization. */
   experience: [
     {
+      role: "Worship Leader, AV Technician & Youth Mentor",
+      org: "Monmouth Community Christian Church – Joywok",
+      location: "Holmdel, NJ",
+      date: "Jan 2021 – Jun 2026",
+      text:
+        "Directed weekly worship and technical production for about 30 attendees, and more than 100 at major events, supervising a three-person AV team. Trained five AV volunteers and mentored more than 15 younger students.",
+    },
+    {
+      role: "Church Representative",
+      org: "Thriving Immigrant Congregations Initiative",
+      location: "Chicago, IL",
+      date: "Jun 2024",
+      text:
+        "Represented my church at a national initiative strengthening ties across generations and cultures, and volunteered to address all of the roughly 150 participants about making room for quieter voices to share.",
+    },
+    {
       role: "Head Waiter, Front of House",
       org: "Mango Mango",
       location: "Morganville, NJ",
@@ -134,22 +150,6 @@ window.SITE = {
       date: "Jun 2024 – Jun 2026",
       text:
         "Led a seven-officer executive team and a club of about 30 members through more than 30 meetings, managing agendas, scheduling, and weekly leadership assignments.",
-    },
-    {
-      role: "Worship Leader, AV Technician & Youth Mentor",
-      org: "Monmouth Community Christian Church – Joywok",
-      location: "Holmdel, NJ",
-      date: "Jan 2021 – Jun 2026",
-      text:
-        "Directed weekly worship and technical production for about 30 attendees, and more than 100 at major events, supervising a three-person AV team. Trained five AV volunteers and mentored more than 15 younger students.",
-    },
-    {
-      role: "Church Representative",
-      org: "Thriving Immigrant Congregations Initiative",
-      location: "Chicago, IL",
-      date: "Jun 2024",
-      text:
-        "Represented my church at a national intergenerational leadership initiative, speaking in workshops and on a large-group panel before about 150 participants.",
     },
   ],
 
@@ -195,6 +195,18 @@ window.SITE = {
      After an event, either delete it or move it elsewhere with a real
      reflection in your own words. */
   events: [],
+
+  /* ---- Testimony ------------------------------------------------------------
+     Shown in the Faith section under "My testimony". Put each paragraph in
+     its own pair of quotes, followed by a comma. While the list is empty []
+     the heading stays hidden, so nothing shows until you write it.
+
+     testimony: [
+       "First paragraph.",
+       "Second paragraph.",
+     ],
+  -------------------------------------------------------------------------- */
+  testimony: [],
 
   /* ---- Education ------------------------------------------------------------ */
   education: [

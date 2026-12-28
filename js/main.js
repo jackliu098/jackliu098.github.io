@@ -233,6 +233,15 @@
     show("events", upcoming.length > 0);
   }
 
+  /* ---------- Faith: testimony ---------- */
+
+  function renderTestimony() {
+    const target = $("#testimony-text");
+    const paragraphs = (SITE.testimony || []).filter((text) => typeof text === "string" && text.trim());
+    if (target) paragraphs.forEach((text) => target.appendChild(el("p", { text: text })));
+    show("testimony", paragraphs.length > 0);
+  }
+
   /* ---------- Education ---------- */
 
   function renderEducation() {
@@ -638,7 +647,7 @@
   /* ---------- Start ---------- */
 
   // Each step is isolated so a mistake in one content entry cannot blank the page.
-  [applyLinks, renderWork, renderRecent, renderExperience, renderRutgers, renderEducation].forEach((step) => {
+  [applyLinks, renderWork, renderRecent, renderExperience, renderRutgers, renderTestimony, renderEducation].forEach((step) => {
     try {
       step();
     } catch (error) {

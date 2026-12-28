@@ -5,7 +5,7 @@ Personal site for Jack J. Liu. Plain HTML, CSS, and JavaScript with no build ste
 ## Files
 
 ```
-index.html               The page. The introduction and About paragraphs are written here.
+index.html               The page. The introduction, About, and Faith paragraphs are written here.
 projects/specsight.html  The SpecSight slides, shown one after another.
 404.html                 Shown for broken links.
 css/styles.css           All styling. Colors and fonts are the variables at the top.
@@ -48,7 +48,8 @@ Most content is in `js/content.js`. Each part has a short comment and, where use
 | Clubs and communities | `involvement` |
 | Upcoming events | `events` |
 | Schools, GPA, honors | `education` |
-| Introduction and About paragraphs | `index.html` |
+| Your testimony (Faith section) | `testimony` |
+| Introduction, About, and Faith paragraphs | `index.html` |
 | Colors and fonts | top of `css/styles.css` |
 
 **Events remove themselves.** Each event has an `ends` date and drops off the page the day after. The site never says you attended. If you want to mention an event afterwards, write a real reflection and add it yourself.
