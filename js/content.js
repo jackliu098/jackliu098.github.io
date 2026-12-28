@@ -64,7 +64,7 @@ window.SITE = {
       summary:
         "A business plan for a smart-eyewear concept, written with a classmate for an Honors Entrepreneurship course. The full plan runs to more than 120 pages and covers the market, three competitors, pricing, operations, and financial projections, including startup funding, a 12-month and three-year forecast, and a break-even analysis.",
       part:
-        "I led the project as CEO, built most of the financial projections, and wrote most of the presentation.",
+        "I led the project as CEO, built the financial projections, and made the presentation.",
       figuresNote: "Modeled, not actual",
       figures: [
         { value: "$834,400", label: "Year 1 sales in the forecast" },
@@ -74,7 +74,7 @@ window.SITE = {
       imageAlt: "Cover slide of the SpecSight presentation: round glasses with colored lenses above the name SpecSight",
       links: [
         { label: "View presentation", note: "22 slides", href: "projects/specsight.html" },
-        { label: "Download presentation", note: "PDF, 2.1 MB", href: "assets/projects/specsight-presentation.pdf", download: true },
+        { label: "Download presentation", note: "PDF, 3.3 MB", href: "assets/projects/specsight-presentation.pdf", download: true },
       ],
     },
   ],
@@ -202,13 +202,13 @@ window.SITE = {
       school: "Rutgers Business School–New Brunswick",
       line: "Bachelor of Science in Finance",
       date: "Expected May 2030",
-      detail: "",                     // e.g. "GPA 0.00 / 4.00; Dean's List, Fall 2026"
+      detail: "GPA 4.00 / 4.00",
     },
     {
       school: "Marlboro High School",
       line: "Business Administration Magnet Program",
       date: "June 2026",
-      detail: "Weighted GPA 4.91 / 5.00. AP Scholar with Distinction, DECA and FBLA state qualifier (4×), NJ tennis state champion, National Honor Society.",
+      detail: "AP Scholar with Distinction, DECA and FBLA state qualifier (4×), NJ tennis state champion, National Honor Society.",
     },
   ],
 };
