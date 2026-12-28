@@ -1264,11 +1264,6 @@ button {
   .side-photo img {
     aspect-ratio: 4 / 5;
   }
-
-  /* Beside a short passage, a landscape photo keeps its own shape. */
-  .side-photo--wide img {
-    aspect-ratio: 3 / 2;
-  }
 }
 
 .photo-pair {

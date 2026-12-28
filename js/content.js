@@ -215,6 +215,8 @@ window.SITE = {
             when: "November 2026",
             title: "New York Venture Summit",
             text: "I volunteered for two days and attended a panel on how limited partners evaluate emerging venture capital managers.",
+            image: "assets/photos/venture-summit-registration.webp",
+            imageAlt: "Jack helping attendees at the New York Venture Summit registration desk at the Javits Center",
           },
           {
             when: "Present",
@@ -292,9 +294,9 @@ window.SITE = {
       ],
       takeawayLabel: "A question I left with",
       takeaway: "How do you distinguish a genuinely skilled investor from someone who has simply benefited from favorable circumstances?",
-      image: "assets/photos/venture-summit.jpg",
-      imageAlt: "Group portrait at the New York Venture Summit in the glass atrium of the Javits Center",
-      imageFocus: "50% 62%",
+      image: "assets/photos/venture-summit-registration.webp",
+      imageAlt: "Jack helping attendees at the New York Venture Summit registration desk at the Javits Center",
+      imageFocus: "50% 50%",
       link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7536147411673501697/" },
     },
     {
