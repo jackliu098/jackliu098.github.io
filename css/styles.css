@@ -3,9 +3,10 @@
 
    1. Design tokens (colors, type, spacing)   6. About and Rutgers
    2. Base                                    7. Resume and contact
-   3. Layout and shared pieces                8. Contact button and dialog
+   3. Layout and shared pieces                8. Contact dialog
    4. Header and navigation                   9. Presentation page
    5. Introduction and selected work         10. Small screens, motion, print
+                                             11. Scripture, journey, and footer
 
    To restyle the site, start with the tokens in section 1.
    ========================================================================== */
@@ -14,13 +15,13 @@
 
 :root {
   --font-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  --bg: #f8f6f1;            /* page */
+  --bg: #f8f7f3;            /* warm ivory */
   --surface: #ffffff;       /* dialog, inputs */
   --surface-2: #f0ede5;     /* quiet fills */
-  --ink: #0e1b2e;           /* headings */
-  --text: #2b3443;          /* body copy */
+  --ink: #0b172b;           /* midnight navy: headings */
+  --text: #303640;          /* charcoal: body copy */
   --muted: #5d6676;         /* secondary copy */
   --line: #ddd8cc;          /* hairlines */
   --accent: #8a5a22;        /* bronze, used sparingly */
@@ -29,8 +30,17 @@
   --btn-bg: #10294a;
   --btn-bg-hover: #183a66;
   --btn-fg: #ffffff;
-  --header-bg: rgba(248, 246, 241, 0.9);
+  --header-bg: rgba(248, 247, 243, 0.9);
   --shadow: 0 2px 6px rgba(14, 27, 46, 0.08), 0 16px 40px rgba(14, 27, 46, 0.14);
+
+  /* My journey: the night sky and the three paths */
+  --sky: #071120;
+  --sky-text: #c3cad6;
+  --sky-ink: #f3f0e9;
+  --sky-line: rgba(234, 232, 226, 0.14);
+  --c-faith: #c5a46d;       /* champagne gold */
+  --c-career: #7895b5;      /* steel blue */
+  --c-academics: #eae8e2;   /* soft ivory */
 
   --container: 1120px;
   --gutter: clamp(1.25rem, 5vw, 3rem);
@@ -82,7 +92,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
@@ -201,7 +211,7 @@ button {
 
 /* Secondary lines: dates, places, file details */
 .meta {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--muted);
 }
@@ -541,7 +551,7 @@ button {
 }
 
 .portrait {
-  width: clamp(200px, 23vw, 280px);
+  width: clamp(220px, 26vw, 320px);
   border-radius: 2px;
 }
 
@@ -868,11 +878,6 @@ button {
   color: var(--muted);
 }
 
-/* Leaves room so the floating contact button never sits on top of the footer links. */
-.has-fab .site-footer {
-  padding-bottom: 5.5rem;
-}
-
 .footer-inner {
   display: flex;
   flex-wrap: wrap;
@@ -889,39 +894,7 @@ button {
   text-decoration: none;
 }
 
-/* ---------- 8. Contact button and dialog ---------- */
-
-.contact-fab {
-  position: fixed;
-  right: max(1.25rem, env(safe-area-inset-right));
-  bottom: max(1.25rem, env(safe-area-inset-bottom));
-  z-index: 40;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  height: 3.25rem;
-  padding: 0 1.15rem;
-  border: 0;
-  border-radius: 3px;
-  background: var(--btn-bg);
-  color: var(--btn-fg);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  box-shadow: var(--shadow);
-  cursor: pointer;
-}
-
-.contact-fab:hover {
-  background: var(--btn-bg-hover);
-}
-
-.contact-fab svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+/* ---------- 8. Contact dialog ---------- */
 
 .contact-dialog {
   position: fixed;
@@ -1056,22 +1029,6 @@ button {
 }
 
 @media (max-width: 600px) {
-  /* On phones the floating button is the envelope alone, so it covers less of the page. */
-  .contact-fab {
-    width: 3.25rem;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .contact-fab span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
   .contact-dialog {
     inset: auto 0 0 0;
     width: 100%;
@@ -1185,12 +1142,894 @@ button {
   .site-header,
   .site-footer,
   .actions,
-  .contact-fab,
+  .journey,
   .window {
     display: none !important;
   }
 
   .section {
     padding-block: 1.5rem;
+  }
+}
+
+/* ---------- 11. Scripture, journey, and footer ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Scripture: italic serif, with the reference in small gold capitals */
+.verse {
+  margin: 0;
+}
+
+.verse blockquote {
+  margin: 0;
+}
+
+.verse p {
+  max-width: 36em;
+  font-family: var(--font-serif);
+  font-size: clamp(1.125rem, 1.6vw, 1.25rem);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.verse figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* "LORD" as printed in English Bibles */
+.lord {
+  font-variant-caps: small-caps;
+}
+
+.verse--intro {
+  margin-bottom: 2.25rem;
+}
+
+.verse--intro p {
+  max-width: 30em;
+  font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+  color: var(--text);
+}
+
+.section-body > .verse {
+  margin-bottom: 2.75rem;
+}
+
+.intro-text p + p {
+  margin-top: 0.85em;
+}
+
+/* Where I am today */
+.dateline {
+  margin-bottom: 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.closing-line {
+  max-width: 30em;
+  margin-top: 2rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.facts {
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+#about .wide-photo {
+  margin-top: 2.25rem;
+}
+
+/* Recent ventures */
+.memo {
+  max-width: 32em;
+  margin-bottom: 2.75rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.row-text + .row-text {
+  margin-top: 0.8rem;
+}
+
+.takeaway {
+  max-width: 60ch;
+  margin-top: 1.1rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent-soft);
+}
+
+.takeaway-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.takeaway-text {
+  margin-top: 0.3rem;
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.more-row {
+  margin-top: 2rem;
+}
+
+/* Experience & service */
+.xp-group + .xp-group {
+  margin-top: 3.25rem;
+}
+
+.group-title {
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.group-note {
+  max-width: 64ch;
+  margin-top: 1.25rem;
+}
+
+.row-reflection {
+  max-width: 64ch;
+  margin-top: 0.6rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--ink);
+}
+
+.reflection {
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--line);
+}
+
+.reflection .verse {
+  margin-block: 1.25rem 1.75rem;
+}
+
+/* Faith and contact */
+.faith-more {
+  margin-top: 1.5rem;
+}
+
+.faith-more .text-link {
+  padding-left: 0;
+}
+
+#contact .prose + .actions {
+  margin-top: 1.75rem;
+}
+
+.coffee {
+  margin-top: 1.25rem;
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  font-style: italic;
+  color: var(--ink);
+}
+
+/* Education */
+.courses-label {
+  margin-top: 1.25rem;
+}
+
+.edu-more summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 2rem;
+  min-height: 2.75rem;
+  padding-block: 0.25rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.edu-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.edu-more summary .row-title::after {
+  content: "Show details";
+  margin-left: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-soft);
+  text-underline-offset: 0.3em;
+}
+
+.edu-more[open] summary .row-title::after {
+  content: "Hide details";
+}
+
+.edu-more p {
+  margin-top: 0.4rem;
+}
+
+/* Footer: centered, ending in Soli Deo Gloria */
+.site-footer--closing {
+  padding-block: 3.5rem 2.75rem;
+  text-align: center;
+}
+
+.footer-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.footer-name {
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  color: var(--ink);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.site-footer .footer-links a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-soft);
+  text-underline-offset: 0.3em;
+}
+
+.sdg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 1.5rem;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-style: italic;
+  color: var(--ink);
+}
+
+.sdg-en {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.footer-copy {
+  margin-top: 1.25rem;
+  font-size: 0.8125rem;
+}
+
+/* ----- My journey: a night sky with three constellations ----- */
+
+.journey {
+  --line: var(--sky-line);
+  --ink: var(--sky-ink);
+  --text: var(--sky-text);
+  --muted: #8e99ab;
+  --accent: var(--c-faith);
+  --accent-soft: rgba(197, 164, 109, 0.6);
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(4rem, 9vw, 6.5rem);
+  background: var(--sky);
+  color: var(--sky-text);
+}
+
+.journey-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.journey-sky svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--c-academics);
+}
+
+.journey .container {
+  position: relative;
+}
+
+.journey-tagline {
+  margin-bottom: 1.5rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+  line-height: 1.3;
+  color: var(--sky-ink);
+}
+
+.journey .section-body > .verse {
+  margin: 2.25rem 0 0;
+}
+
+.constellation {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+/* The overview and a single path sit side by side; choosing a path slides the view right. */
+.c-stage {
+  position: relative;
+  overflow: hidden;
+  transition: height 600ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.c-track {
+  display: flex;
+  align-items: flex-start;
+  transition: transform 800ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.c-pane {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.c-stage.is-path .c-track {
+  transform: translateX(-100%);
+}
+
+/* The pane that has slid out of view is hidden once the slide ends. */
+.c-pane--path,
+.c-stage.is-path .c-pane--overview {
+  visibility: hidden;
+  transition: visibility 0s 800ms;
+}
+
+.c-pane--overview,
+.c-stage.is-path .c-pane--path {
+  visibility: visible;
+  transition: visibility 0s;
+}
+
+/* Overview map */
+.c-map {
+  display: block;
+  width: 100%;
+  max-width: 58rem;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.c-path {
+  --c: var(--c-academics);
+  cursor: pointer;
+  transition: opacity 300ms ease;
+}
+
+.c-path[data-path="faith"] {
+  --c: var(--c-faith);
+}
+
+.c-path[data-path="career"] {
+  --c: var(--c-career);
+}
+
+.c-lines {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1;
+  opacity: 0.4;
+  transition: opacity 300ms ease;
+}
+
+.c-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 40;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+}
+
+.c-star {
+  fill: var(--c);
+  transition: filter 300ms ease;
+}
+
+.c-label {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  fill: var(--c);
+}
+
+.c-map--narrow .c-label {
+  font-size: 36px;
+}
+
+.c-map.is-focused .c-path:not(.is-lit) {
+  opacity: 0.25;
+}
+
+.c-path.is-lit .c-lines {
+  opacity: 0.85;
+}
+
+.c-path.is-lit .c-star {
+  filter: drop-shadow(0 0 5px var(--c));
+}
+
+.c-threads line {
+  stroke: var(--c-faith);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 5;
+  opacity: 0.35;
+}
+
+.c-cross line {
+  stroke: var(--c-faith);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+
+.c-cross circle {
+  fill: var(--c-faith);
+  opacity: 0.8;
+}
+
+.c-center {
+  cursor: pointer;
+}
+
+.c-halo {
+  fill: var(--c-faith);
+  opacity: 0.16;
+}
+
+.c-core {
+  fill: #fff6e2;
+  filter: drop-shadow(0 0 6px var(--c-faith));
+}
+
+.c-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 1rem;
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.c-center-btn {
+  gap: 0.6rem;
+  color: var(--sky-ink);
+}
+
+.c-center-mark {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #fff6e2;
+  box-shadow: 0 0 8px var(--c-faith);
+}
+
+.c-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0 2rem;
+  margin-top: 2rem;
+  border-top: 1px solid var(--sky-line);
+}
+
+.c-pick {
+  --c: var(--c-academics);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 1.1rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.c-pick[data-path="faith"] {
+  --c: var(--c-faith);
+}
+
+.c-pick[data-path="career"] {
+  --c: var(--c-career);
+}
+
+.c-pick-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--c);
+}
+
+.c-pick-name::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--c);
+  transition: box-shadow 300ms ease;
+}
+
+.c-pick-name::after {
+  content: "→";
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  opacity: 0;
+  transform: translateX(-0.25rem);
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.c-pick-blurb {
+  font-size: 0.9375rem;
+  color: var(--sky-text);
+}
+
+.c-pick:hover .c-pick-name::before,
+.c-pick:focus-visible .c-pick-name::before {
+  box-shadow: 0 0 10px 2px var(--c);
+}
+
+.c-pick:hover .c-pick-name::after,
+.c-pick:focus-visible .c-pick-name::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* One path, in order */
+.c-pane--path {
+  --c: var(--c-academics);
+}
+
+.c-pane--path[data-path="faith"] {
+  --c: var(--c-faith);
+}
+
+.c-pane--path[data-path="career"] {
+  --c: var(--c-career);
+}
+
+.c-path-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--sky-line);
+}
+
+.c-back {
+  padding-left: 0;
+  color: var(--sky-ink);
+}
+
+.c-switch {
+  display: flex;
+  gap: 0 0.5rem;
+}
+
+.c-switch-btn {
+  color: var(--muted);
+  text-decoration-color: transparent;
+}
+
+.c-switch-btn[aria-pressed="true"] {
+  color: var(--sky-ink);
+  text-decoration-color: var(--c);
+}
+
+.c-title {
+  margin-top: 2rem;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--c);
+}
+
+.c-title:focus {
+  outline: none;
+}
+
+.c-blurb {
+  margin-top: 0.4rem;
+}
+
+.c-line {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-top: 1.25rem;
+}
+
+.c-line::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--c);
+  opacity: 0.45;
+}
+
+.c-moment {
+  position: relative;
+  height: 14rem;
+}
+
+.c-star-btn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.c-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin: -0.35rem 0 0 -0.35rem;
+  border-radius: 50%;
+  background: var(--c);
+  transition: transform 300ms ease, box-shadow 300ms ease;
+}
+
+.c-label-text {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 170%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.c-moment:nth-child(odd) .c-label-text {
+  bottom: calc(50% + 1.1rem);
+}
+
+.c-moment:nth-child(even) .c-label-text {
+  top: calc(50% + 1.1rem);
+}
+
+.c-moment:first-child .c-label-text {
+  left: 0;
+  width: 150%;
+  transform: none;
+  text-align: left;
+}
+
+.c-moment:last-child .c-label-text {
+  left: auto;
+  right: 0;
+  width: 150%;
+  transform: none;
+  text-align: right;
+}
+
+.c-when {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+.c-name {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.25;
+  color: var(--sky-text);
+  transition: color 300ms ease;
+}
+
+.c-star-btn:hover .c-name,
+.c-moment.is-selected .c-name {
+  color: var(--sky-ink);
+}
+
+.c-star-btn:hover .c-dot {
+  transform: scale(1.35);
+}
+
+.c-moment.is-selected .c-dot {
+  transform: scale(1.7);
+  box-shadow: 0 0 0 3px var(--sky), 0 0 14px 3px var(--c);
+}
+
+.c-moment.is-center .c-dot {
+  background: #fff6e2;
+  box-shadow: 0 0 10px 2px var(--c-faith);
+}
+
+.c-moment.is-future {
+  opacity: var(--fade, 0.5);
+}
+
+.c-moment.is-future .c-dot {
+  border: 1px solid var(--c);
+  background: var(--sky);
+}
+
+.c-star-btn:focus-visible {
+  outline: none;
+}
+
+.c-star-btn:focus-visible .c-dot {
+  outline: 2px solid var(--sky-ink);
+  outline-offset: 5px;
+}
+
+.c-detail {
+  max-width: 44rem;
+  margin-top: 0.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--sky-line);
+}
+
+.c-detail-when {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+.c-detail-title {
+  margin-top: 0.4rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--sky-ink);
+}
+
+.c-detail-image {
+  width: 100%;
+  max-width: 32rem;
+  margin-top: 1.25rem;
+  border: 1px solid var(--sky-line);
+}
+
+.c-detail-text {
+  max-width: 60ch;
+  margin-top: 0.9rem;
+}
+
+.c-detail-link {
+  margin-top: 0.5rem;
+}
+
+.c-detail-link .text-link,
+.c-steps .text-btn {
+  padding-left: 0;
+  color: var(--sky-ink);
+}
+
+.c-steps {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.c-steps .text-btn[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Phones: the path becomes a vertical line, and each moment opens in place. */
+@media (max-width: 759px) {
+  .c-line {
+    display: block;
+    margin-top: 1.25rem;
+    padding-left: 0.6rem;
+  }
+
+  .c-line::before {
+    top: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.95rem;
+    right: auto;
+    border-top: 0;
+    border-left: 1px solid var(--c);
+  }
+
+  .c-moment {
+    height: auto;
+  }
+
+  .c-star-btn {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding: 0.55rem 0;
+    text-align: left;
+  }
+
+  .c-dot {
+    position: relative;
+    top: auto;
+    left: auto;
+    flex: none;
+    margin: 0.4rem 0 0;
+  }
+
+  .c-moment .c-label-text {
+    position: static;
+    width: auto;
+    transform: none;
+    text-align: left;
+  }
+
+  .c-moment .c-detail {
+    margin: 0.25rem 0 1rem 1.7rem;
+    padding-top: 1rem;
+  }
+
+  .c-title {
+    margin-top: 1.5rem;
+  }
+
+  .c-legend {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

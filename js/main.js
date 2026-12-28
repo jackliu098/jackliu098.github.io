@@ -1,6 +1,6 @@
 /* ==========================================================================
    Site behavior: builds the lists from js/content.js, then wires up the
-   navigation, theme toggle, resume preview, and contact dialog.
+   journey constellation, navigation, theme toggle, and contact dialog.
 
    You should not need to edit this file to update content.
    ========================================================================== */
@@ -100,7 +100,7 @@
       const body = el("div", {});
       body.appendChild(el("h3", {}, [primary ? el("a", { href: local(primary.href), text: item.title }) : item.title]));
       body.appendChild(el("p", { class: "meta", text: [item.kind, item.date, item.credit].filter(Boolean).join(" · ") }));
-      if (item.summary) body.appendChild(el("p", { class: "work-summary", text: item.summary }));
+      paragraphs(item.summary).forEach((text) => body.appendChild(el("p", { class: "work-summary", text: text })));
       if (item.part) body.appendChild(el("p", { class: "work-part" }, [el("strong", { text: "My part: " }), item.part]));
 
       if (hasItems(item.figures)) {
@@ -134,112 +134,128 @@
     if (section) section.hidden = !hasItems(SITE.work);
   }
 
-  /* ---------- Recently ---------- */
+  /* ---------- Shared ---------- */
 
-  function renderRecent() {
-    const target = $("#recent-list");
-    if (!target) return;
+  // Text fields may be one string or a list of paragraphs.
+  const paragraphs = (value) =>
+    (Array.isArray(value) ? value : [value]).filter((text) => typeof text === "string" && text.trim());
 
-    (SITE.recent || []).forEach((item) => {
-      target.appendChild(
-        el("article", { class: "xp" }, [
-          el("p", { class: "meta xp-date", text: item.date }),
-          el("div", {}, [
-            el("h3", { class: "row-title", text: item.title }),
-            item.where && el("p", { class: "meta", text: item.where }),
-            item.text && el("p", { class: "row-text", text: item.text }),
-            item.link && el("p", { class: "row-link" }, [anchor(item.link.href, item.link.label, "text-link")]),
-          ]),
-        ])
+  /* ---------- Where I am today ---------- */
+
+  function renderToday() {
+    const today = SITE.today || {};
+    const text = paragraphs(today.paragraphs);
+
+    const target = $("#today-text");
+    if (target) text.forEach((paragraph) => target.appendChild(el("p", { text: paragraph })));
+
+    const written = $("#today-written");
+    if (written) {
+      written.textContent = today.written || "";
+      written.hidden = !today.written;
+    }
+
+    const closing = $("#today-closing");
+    if (closing && today.closing) {
+      closing.textContent = today.closing;
+      closing.hidden = false;
+    }
+
+    const facts = $("#today-facts");
+    if (facts) {
+      (today.facts || []).forEach((fact) =>
+        facts.appendChild(el("div", {}, [el("dt", { text: fact.value }), el("dd", { text: fact.label })]))
       );
-    });
+      facts.hidden = !hasItems(today.facts);
+    }
 
-    const section = $("#recent");
-    if (section) section.hidden = !hasItems(SITE.recent);
+    const section = $("#about");
+    if (section) section.hidden = text.length === 0;
   }
 
-  /* ---------- Experience ---------- */
+  /* ---------- Recent ventures ---------- */
+
+  function renderVentures() {
+    const target = $("#ventures-list");
+    if (!target) return;
+
+    const items = SITE.ventures || [];
+    const limit = Number(SITE.venturesShown) > 0 ? Number(SITE.venturesShown) : items.length;
+    const extra = [];
+
+    items.forEach((item, index) => {
+      const body = el("div", {}, [
+        el("h3", { class: "row-title", text: item.title }),
+        item.where && el("p", { class: "meta", text: item.where }),
+      ]);
+      paragraphs(item.text).forEach((paragraph) => body.appendChild(el("p", { class: "row-text", text: paragraph })));
+      if (item.takeaway) {
+        body.appendChild(
+          el("div", { class: "takeaway" }, [
+            el("p", { class: "takeaway-label", text: item.takeawayLabel || "What I took from it" }),
+            el("p", { class: "takeaway-text", text: item.takeaway }),
+          ])
+        );
+      }
+      if (item.link) body.appendChild(el("p", { class: "row-link" }, [anchor(item.link.href, item.link.label, "text-link")]));
+
+      const article = el("article", { class: "xp" }, [el("p", { class: "meta xp-date", text: item.date }), body]);
+      if (index >= limit) {
+        article.hidden = true;
+        extra.push(article);
+      }
+      target.appendChild(article);
+    });
+
+    const more = $("#ventures-more");
+    if (more && extra.length) {
+      more.parentElement.hidden = false;
+      more.addEventListener("click", () => {
+        extra.forEach((article) => (article.hidden = false));
+        more.parentElement.hidden = true;
+        const heading = $(".row-title", extra[0]);
+        heading.setAttribute("tabindex", "-1");
+        heading.focus();
+      });
+    }
+
+    const section = $("#ventures");
+    if (section) section.hidden = !hasItems(items);
+  }
+
+  /* ---------- Experience & service ---------- */
 
   function renderExperience() {
     const target = $("#experience-list");
     if (!target) return;
 
-    (SITE.experience || []).forEach((item) => {
+    const groups = (SITE.experience || []).filter((group) => group && hasItems(group.items));
+    groups.forEach((group) => {
+      const list = el("div", { class: "rows" });
+      group.items.forEach((item) => {
+        list.appendChild(
+          el("article", { class: "xp" }, [
+            el("p", { class: "meta xp-date", text: item.date }),
+            el("div", {}, [
+              el("h4", { class: "row-title", text: item.role }),
+              el("p", { class: "meta", text: [item.org, item.location].filter(Boolean).join(" · ") }),
+              item.text && el("p", { class: "row-text", text: item.text }),
+              item.reflection && el("p", { class: "row-reflection", text: item.reflection }),
+            ]),
+          ])
+        );
+      });
       target.appendChild(
-        el("article", { class: "xp" }, [
-          el("p", { class: "meta xp-date", text: item.date }),
-          el("div", {}, [
-            el("h3", { class: "row-title", text: item.role }),
-            el("p", { class: "meta", text: [item.org, item.location].filter(Boolean).join(" · ") }),
-            item.text && el("p", { class: "row-text", text: item.text }),
-          ]),
+        el("div", { class: "xp-group" }, [
+          el("h3", { class: "group-title", text: group.group }),
+          list,
+          group.note && el("p", { class: "meta group-note", text: group.note }),
         ])
       );
     });
 
     const section = $("#experience");
-    if (section) section.hidden = !hasItems(SITE.experience);
-  }
-
-  /* ---------- At Rutgers: coursework, involvement, upcoming events ---------- */
-
-  function renderRutgers() {
-    const coursework = SITE.coursework || {};
-    const courseList = $("#coursework-list");
-    if (courseList && hasItems(coursework.courses)) {
-      const label = $("#coursework-label");
-      if (label && coursework.term) label.textContent = coursework.term + " coursework";
-      coursework.courses.forEach((course) => courseList.appendChild(el("li", { text: course })));
-    }
-    show("coursework", hasItems(coursework.courses));
-
-    const involvement = $("#involvement-list");
-    if (involvement) {
-      (SITE.involvement || []).forEach((item) => {
-        involvement.appendChild(
-          el("div", {}, [el("p", { class: "row-title", text: item.name }), el("p", { class: "meta", text: item.text })])
-        );
-      });
-    }
-    if (involvement && hasItems(SITE.involvement) && SITE.involvementNote) {
-      involvement.appendChild(el("p", { class: "meta", text: SITE.involvementNote }));
-    }
-    show("involvement", hasItems(SITE.involvement));
-
-    // An event drops off the page the day after it ends. Nothing is claimed about attendance.
-    const today = new Date();
-    const upcoming = (SITE.events || []).filter((event) => {
-      if (!event.ends) return true;
-      const end = new Date(event.ends + "T23:59:59");
-      return isNaN(end) || end >= today;
-    });
-    const events = $("#events-list");
-    if (events) {
-      upcoming.forEach((event) => {
-        const title = event.href ? anchor(event.href, event.name) : document.createTextNode(event.name);
-        events.appendChild(
-          el("div", {}, [
-            el("p", { class: "row-title" }, [title]),
-            el("p", { class: "meta" }, [
-              [event.when, event.where].filter(Boolean).join(" · "),
-              event.status && " · ",
-              event.status && el("span", { class: "status", text: event.status }),
-            ]),
-            event.why && el("p", { class: "row-text", text: event.why }),
-          ])
-        );
-      });
-    }
-    show("events", upcoming.length > 0);
-  }
-
-  /* ---------- Faith: testimony ---------- */
-
-  function renderTestimony() {
-    const target = $("#testimony-text");
-    const paragraphs = (SITE.testimony || []).filter((text) => typeof text === "string" && text.trim());
-    if (target) paragraphs.forEach((text) => target.appendChild(el("p", { text: text })));
-    show("testimony", paragraphs.length > 0);
+    if (section) section.hidden = groups.length === 0;
   }
 
   /* ---------- Education ---------- */
@@ -249,17 +265,457 @@
     if (!target) return;
 
     (SITE.education || []).forEach((school) => {
-      target.appendChild(
-        el("div", {}, [
-          el("div", { class: "edu-head" }, [
-            el("p", { class: "row-title", text: school.school }),
-            el("p", { class: "meta", text: school.date }),
-          ]),
-          el("p", { class: "meta", text: [school.line, school.detail].filter(Boolean).join(". ") }),
-        ])
-      );
+      const summary = [school.line, school.detail].filter(Boolean).join(". ");
+
+      if (school.collapsed) {
+        target.appendChild(
+          el("details", { class: "edu-more" }, [
+            el("summary", {}, [
+              el("span", { class: "row-title", text: school.school }),
+              el("span", { class: "meta", text: school.date }),
+            ]),
+            el("p", { class: "meta", text: summary }),
+          ])
+        );
+        return;
+      }
+
+      const block = el("div", {}, [
+        el("div", { class: "edu-head" }, [
+          el("p", { class: "row-title", text: school.school }),
+          el("p", { class: "meta", text: school.date }),
+        ]),
+        el("p", { class: "meta", text: summary }),
+      ]);
+      const courses = school.courses || {};
+      if (hasItems(courses.list)) {
+        block.appendChild(el("p", { class: "label courses-label", text: courses.term ? courses.term + " coursework" : "Coursework" }));
+        block.appendChild(el("ul", { class: "plain-list" }, courses.list.map((course) => el("li", { text: course }))));
+      }
+      target.appendChild(block);
     });
+
     show("education", hasItems(SITE.education));
+  }
+
+  /* ---------- My journey: three constellations ---------- */
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function svg(tag, attrs, children) {
+    const node = document.createElementNS(SVG_NS, tag);
+    Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, value));
+    (children || []).forEach((child) => child && node.appendChild(child));
+    return node;
+  }
+
+  // The same "random" numbers on every visit, so the sky never changes.
+  function seeded(seed) {
+    let state = seed;
+    return () => {
+      state = (state * 16807) % 2147483647;
+      return (state - 1) / 2147483646;
+    };
+  }
+
+  function renderSky() {
+    const sky = $("#journey-sky");
+    if (!sky) return;
+    const rand = seeded(11);
+    const field = svg("svg", { viewBox: "0 0 1600 1000", preserveAspectRatio: "xMidYMid slice", focusable: "false" });
+    for (let i = 0; i < 170; i++) {
+      const r = rand() < 0.08 ? 1.5 + rand() * 0.8 : 0.5 + rand() * 0.8;
+      field.appendChild(
+        svg("circle", {
+          cx: (rand() * 1600).toFixed(1),
+          cy: (rand() * 1000).toFixed(1),
+          r: r.toFixed(2),
+          opacity: (0.15 + rand() * 0.45).toFixed(2),
+        })
+      );
+    }
+    sky.appendChild(field);
+  }
+
+  // Two layouts for the overview: wide screens and a taller, simpler one for phones.
+  // Each path leaves the shared center along a curve: center, two control points, far end.
+  const MAPS = {
+    wide: {
+      w: 1000,
+      h: 650,
+      c: { x: 500, y: 290 },
+      curves: {
+        academics: [{ x: 360, y: 170 }, { x: 210, y: 280 }, { x: 70, y: 130 }],
+        career: [{ x: 640, y: 170 }, { x: 790, y: 280 }, { x: 930, y: 130 }],
+        faith: [{ x: 400, y: 450 }, { x: 640, y: 520 }, { x: 520, y: 625 }],
+      },
+      labels: {
+        academics: { x: 60, y: 96, anchor: "start" },
+        career: { x: 940, y: 96, anchor: "end" },
+        faith: { x: 552, y: 636, anchor: "start" },
+      },
+      jitter: 22,
+    },
+    narrow: {
+      w: 600,
+      h: 800,
+      c: { x: 300, y: 370 },
+      curves: {
+        academics: [{ x: 220, y: 250 }, { x: 100, y: 300 }, { x: 70, y: 90 }],
+        career: [{ x: 380, y: 250 }, { x: 500, y: 300 }, { x: 530, y: 90 }],
+        faith: [{ x: 200, y: 560 }, { x: 420, y: 640 }, { x: 310, y: 765 }],
+      },
+      labels: {
+        academics: { x: 40, y: 52, anchor: "start" },
+        career: { x: 560, y: 52, anchor: "end" },
+        faith: { x: 344, y: 786, anchor: "start" },
+      },
+      jitter: 18,
+    },
+  };
+
+  function renderJourney() {
+    renderSky();
+
+    const mount = $("#constellation");
+    const journey = SITE.journey || {};
+    const paths = (journey.paths || []).filter((path) => path && path.id && hasItems(path.milestones));
+    const section = $("#journey");
+    if (section) section.hidden = paths.length === 0;
+    if (!mount || !paths.length) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const narrow = window.matchMedia("(max-width: 759px)");
+    const state = { path: null, index: 0 };
+
+    const centerPath = paths.find((path) => path.milestones.some((m) => m.center));
+    const centerIndex = centerPath ? centerPath.milestones.findIndex((m) => m.center) : -1;
+
+    /* -- Overview: the map, a caption, and one button per path -- */
+
+    const mapHolder = el("div", { class: "c-map-holder" });
+
+    function light(id) {
+      const map = $(".c-map", mapHolder);
+      if (!map) return;
+      map.classList.toggle("is-focused", Boolean(id));
+      $$(".c-path", map).forEach((group) => group.classList.toggle("is-lit", group.dataset.path === id));
+    }
+
+    function buildMap() {
+      const spec = narrow.matches ? MAPS.narrow : MAPS.wide;
+      const C = spec.c;
+      const fallback = Object.keys(spec.curves);
+      const rand = seeded(5);
+      const point = (p, t) => {
+        const u = 1 - t;
+        return {
+          x: u * u * u * p[0].x + 3 * u * u * t * p[1].x + 3 * u * t * t * p[2].x + t * t * t * p[3].x,
+          y: u * u * u * p[0].y + 3 * u * u * t * p[1].y + 3 * u * t * t * p[2].y + t * t * t * p[3].y,
+        };
+      };
+
+      // A quiet cross of stars around the center; Faith grows out of its foot.
+      const arm = spec.w > 700 ? 1 : 1.25;
+      const crossPoints = [[0, -48], [0, 74], [-34, -14], [34, -14]].map(([dx, dy]) => ({ x: C.x + dx * arm, y: C.y + dy * arm }));
+
+      const layout = paths.map((path, index) => {
+        const key = spec.curves[path.id] ? path.id : fallback[index % fallback.length];
+        const start = key === "faith" ? crossPoints[1] : C;
+        const curve = [start].concat(spec.curves[key]);
+        // The most recent moments sit closest to the center; future ones are left off the map.
+        const moments = path.milestones.filter((m) => !m.future && !m.center).reverse();
+        const stars = moments.map((m, k) => {
+          const t = (start === C ? 0.16 : 0.1) + ((start === C ? 0.84 : 0.9) * k) / Math.max(moments.length - 1, 1);
+          const p = point(curve, t);
+          return {
+            x: p.x + (rand() - 0.5) * spec.jitter,
+            y: p.y + (rand() - 0.5) * spec.jitter,
+            r: 2.3 + rand() * 1.9,
+          };
+        });
+        return { path, start, stars, label: spec.labels[key] };
+      });
+
+      const map = svg("svg", { class: narrow.matches ? "c-map c-map--narrow" : "c-map", viewBox: "0 0 " + spec.w + " " + spec.h, focusable: "false", "aria-hidden": "true" });
+
+      // Faith runs underneath the other two: faint gold threads reach into both.
+      const faith = layout.find((item) => item.path.id === "faith");
+      const threads = svg("g", { class: "c-threads" });
+      if (faith && faith.stars.length) {
+        layout.forEach((item) => {
+          if (item === faith || !item.stars.length) return;
+          [[0, 1], [3, 4]].forEach(([from, to]) => {
+            const a = faith.stars[Math.min(from, faith.stars.length - 1)];
+            const b = item.stars[Math.min(to, item.stars.length - 1)];
+            threads.appendChild(svg("line", { x1: a.x.toFixed(1), y1: a.y.toFixed(1), x2: b.x.toFixed(1), y2: b.y.toFixed(1) }));
+          });
+        });
+      }
+      map.appendChild(threads);
+
+      map.appendChild(
+        svg("g", { class: "c-cross" }, [
+          svg("line", { x1: crossPoints[0].x, y1: crossPoints[0].y, x2: crossPoints[1].x, y2: crossPoints[1].y }),
+          svg("line", { x1: crossPoints[2].x, y1: crossPoints[2].y, x2: crossPoints[3].x, y2: crossPoints[3].y }),
+        ].concat(crossPoints.map((p) => svg("circle", { cx: p.x, cy: p.y, r: 1.8 }))))
+      );
+
+      layout.forEach((item) => {
+        const points = [item.start].concat(item.stars).map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
+        const group = svg("g", { class: "c-path", "data-path": item.path.id }, [
+          svg("polyline", { class: "c-lines", points }),
+          svg("polyline", { class: "c-hit", points }),
+        ]);
+        item.stars.forEach((s) => group.appendChild(svg("circle", { class: "c-star", cx: s.x.toFixed(1), cy: s.y.toFixed(1), r: s.r.toFixed(2) })));
+        if (item.label) {
+          const text = svg("text", { class: "c-label", x: item.label.x, y: item.label.y, "text-anchor": item.label.anchor });
+          text.textContent = item.path.name;
+          group.appendChild(text);
+        }
+        group.addEventListener("pointerenter", () => light(item.path.id));
+        group.addEventListener("pointerleave", () => light(null));
+        group.addEventListener("click", () => open(item.path.id, 0));
+        map.appendChild(group);
+      });
+
+      const center = svg("g", { class: "c-center" }, [
+        svg("circle", { class: "c-halo", cx: C.x, cy: C.y, r: 18 }),
+        svg("circle", { class: "c-core", cx: C.x, cy: C.y, r: 5.5 }),
+      ]);
+      if (centerPath) center.addEventListener("click", () => open(centerPath.id, centerIndex));
+      map.appendChild(center);
+
+      mapHolder.textContent = "";
+      mapHolder.appendChild(map);
+    }
+
+    const caption = el("p", { class: "c-caption" }, [
+      centerPath &&
+        el("button", { class: "text-btn c-center-btn", type: "button" }, [
+          el("span", { class: "c-center-mark", "aria-hidden": "true" }),
+          "At the center: " + centerPath.milestones[centerIndex].title,
+        ]),
+      journey.meeting && el("span", { class: "c-meeting", text: journey.meeting }),
+    ]);
+    const centerButton = $(".c-center-btn", caption);
+    if (centerButton) centerButton.addEventListener("click", () => open(centerPath.id, centerIndex));
+
+    const legend = el("div", { class: "c-legend", role: "group", "aria-label": "Choose a path" });
+    paths.forEach((path) => {
+      const button = el("button", { class: "c-pick", type: "button", "data-path": path.id }, [
+        el("span", { class: "c-pick-name", text: path.name }),
+        path.blurb && el("span", { class: "c-pick-blurb", text: path.blurb }),
+      ]);
+      button.addEventListener("click", () => open(path.id, 0));
+      ["pointerenter", "focus"].forEach((type) => button.addEventListener(type, () => light(path.id)));
+      ["pointerleave", "blur"].forEach((type) => button.addEventListener(type, () => light(null)));
+      legend.appendChild(button);
+    });
+
+    const overview = el("div", { class: "c-pane c-pane--overview" }, [mapHolder, caption, legend]);
+
+    /* -- One path: its moments in order, and the selected moment in full -- */
+
+    const back = el("button", { class: "text-btn c-back", type: "button" }, [
+      el("span", { "aria-hidden": "true", text: "← " }),
+      "All three paths",
+    ]);
+    const switcher = el("div", { class: "c-switch", role: "group", "aria-label": "Switch path" });
+    paths.forEach((path) => {
+      const button = el("button", { class: "text-btn c-switch-btn", type: "button", "data-path": path.id, "aria-pressed": "false", text: path.name });
+      button.addEventListener("click", () => {
+        if (!state.path || state.path.id !== path.id) open(path.id, 0);
+      });
+      switcher.appendChild(button);
+    });
+    const title = el("h3", { class: "c-title", tabindex: "-1" });
+    const blurb = el("p", { class: "c-blurb" });
+    const hint = el("p", { class: "sr-only", text: "Use the arrow keys to move between moments." });
+    const line = el("ol", { class: "c-line" });
+    const detail = el("div", { class: "c-detail", "aria-live": "polite" });
+    const pathPane = el("div", { class: "c-pane c-pane--path" }, [
+      el("div", { class: "c-path-head" }, [back, switcher]),
+      title,
+      blurb,
+      hint,
+      line,
+      detail,
+    ]);
+
+    const track = el("div", { class: "c-track" }, [overview, pathPane]);
+    const stage = el("div", { class: "c-stage" }, [track]);
+    mount.appendChild(stage);
+    pathPane.inert = true;
+
+    function fitHeight() {
+      const active = stage.classList.contains("is-path") ? pathPane : overview;
+      stage.style.height = active.offsetHeight + "px";
+    }
+
+    function afterSlide(callback) {
+      if (reduceMotion.matches) {
+        callback();
+        return;
+      }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        track.removeEventListener("transitionend", onEnd);
+        callback();
+      };
+      const onEnd = (event) => {
+        if (event.target === track && event.propertyName === "transform") finish();
+      };
+      track.addEventListener("transitionend", onEnd);
+      setTimeout(finish, 1000);
+    }
+
+    function placeDetail() {
+      if (narrow.matches) {
+        const item = line.children[state.index];
+        if (item && detail.parentElement !== item) item.appendChild(detail);
+      } else if (detail.parentElement !== pathPane) {
+        pathPane.appendChild(detail);
+      }
+    }
+
+    function fillDetail(moment, index, total) {
+      detail.textContent = "";
+      detail.appendChild(el("p", { class: "c-detail-when", text: moment.future ? moment.when + " · Still ahead" : moment.when }));
+      detail.appendChild(el("h4", { class: "c-detail-title", text: moment.title }));
+      if (moment.image) {
+        const image = el("img", { class: "c-detail-image", src: local(moment.image), loading: "lazy", decoding: "async" });
+        image.alt = moment.imageAlt || "";
+        image.addEventListener("load", fitHeight);
+        detail.appendChild(image);
+      }
+      paragraphs(moment.text).forEach((paragraph) => detail.appendChild(el("p", { class: "c-detail-text", text: paragraph })));
+      if (moment.link) detail.appendChild(el("p", { class: "c-detail-link" }, [anchor(moment.link.href, moment.link.label, "text-link")]));
+
+      const previous = el("button", { class: "text-btn", type: "button", disabled: index === 0 }, [el("span", { "aria-hidden": "true", text: "← " }), "Previous"]);
+      const next = el("button", { class: "text-btn", type: "button", disabled: index === total - 1 }, ["Next", el("span", { "aria-hidden": "true", text: " →" })]);
+      previous.addEventListener("click", () => select(state.index - 1, true));
+      next.addEventListener("click", () => select(state.index + 1, true));
+      detail.appendChild(el("div", { class: "c-steps" }, [previous, next]));
+    }
+
+    function select(index, focus) {
+      const moments = state.path.milestones;
+      state.index = Math.max(0, Math.min(moments.length - 1, index));
+      $$(".c-moment", line).forEach((item, k) => {
+        const on = k === state.index;
+        const button = $(".c-star-btn", item);
+        item.classList.toggle("is-selected", on);
+        button.setAttribute("aria-current", on ? "step" : "false");
+        button.tabIndex = on ? 0 : -1;
+      });
+      fillDetail(moments[state.index], state.index, moments.length);
+      placeDetail();
+      if (focus) $$(".c-star-btn", line)[state.index].focus({ preventScroll: narrow.matches ? false : true });
+      fitHeight();
+    }
+
+    function onKey(event) {
+      const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (event.key in steps) {
+        event.preventDefault();
+        select(state.index + steps[event.key], true);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        select(0, true);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        select(state.path.milestones.length - 1, true);
+      }
+    }
+
+    function drawPath(path, index) {
+      state.path = path;
+      pathPane.dataset.path = path.id;
+      title.textContent = path.name;
+      blurb.textContent = path.blurb || "";
+      $$(".c-switch-btn", switcher).forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.path === path.id)));
+
+      line.textContent = "";
+      const firstFuture = path.milestones.findIndex((m) => m.future);
+      path.milestones.forEach((moment, i) => {
+        const item = el("li", {
+          class: "c-moment" + (moment.future ? " is-future" : "") + (moment.center ? " is-center" : ""),
+        });
+        if (moment.future && firstFuture >= 0) item.style.setProperty("--fade", String(Math.max(0.3, 0.62 - (i - firstFuture) * 0.16)));
+        const button = el(
+          "button",
+          {
+            class: "c-star-btn",
+            type: "button",
+            "aria-label": moment.title + ", " + moment.when + (moment.future ? ", still ahead" : ""),
+          },
+          [
+            el("span", { class: "c-dot", "aria-hidden": "true" }),
+            el("span", { class: "c-label-text", "aria-hidden": "true" }, [
+              el("span", { class: "c-when", text: moment.when }),
+              el("span", { class: "c-name", text: moment.title }),
+            ]),
+          ]
+        );
+        button.addEventListener("click", () => select(i, false));
+        button.addEventListener("keydown", onKey);
+        item.appendChild(button);
+        line.appendChild(item);
+      });
+      select(index, false);
+    }
+
+    function open(id, index) {
+      const path = paths.find((p) => p.id === id);
+      if (!path) return;
+      const wasOpen = stage.classList.contains("is-path");
+      drawPath(path, index || 0);
+      light(null);
+      if (wasOpen) return;
+      stage.classList.add("is-path");
+      overview.inert = true;
+      pathPane.inert = false;
+      fitHeight();
+      afterSlide(() => title.focus({ preventScroll: true }));
+    }
+
+    function close() {
+      const id = state.path ? state.path.id : null;
+      stage.classList.remove("is-path");
+      pathPane.inert = true;
+      overview.inert = false;
+      fitHeight();
+      const pick = id ? $('.c-pick[data-path="' + id + '"]', legend) : null;
+      afterSlide(() => pick && pick.focus({ preventScroll: true }));
+    }
+
+    back.addEventListener("click", close);
+    pathPane.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+    });
+
+    buildMap();
+    const onLayoutChange = () => {
+      buildMap();
+      if (state.path) placeDetail();
+      fitHeight();
+    };
+    if (narrow.addEventListener) narrow.addEventListener("change", onLayoutChange);
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(() => fitHeight());
+      observer.observe(overview);
+      observer.observe(pathPane);
+    } else {
+      window.addEventListener("resize", fitHeight);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeight);
+    fitHeight();
   }
 
   /* ---------- Theme toggle ---------- */
@@ -270,7 +726,7 @@
 
     function apply(theme) {
       root.setAttribute("data-theme", theme);
-      if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#0b1320" : "#f8f6f1");
+      if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#0b1320" : "#f8f7f3");
       if (button) {
         button.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
       }
@@ -614,14 +1070,8 @@
       ui.title.focus();
     }
 
-    // The floating button, plus any "Contact Jack" control already on the page
-    const fab = el("button", { class: "contact-fab", type: "button", "aria-haspopup": "dialog" });
-    fab.innerHTML =
-      '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span>Contact Jack</span>';
-    document.body.appendChild(fab);
-    document.body.classList.add("has-fab");
-
-    [fab].concat($$("[data-contact-open]")).forEach((trigger) => {
+    // The "Send me an email" button in the Contact section opens the form.
+    $$("[data-contact-open]").forEach((trigger) => {
       trigger.hidden = false;
       trigger.addEventListener("click", (event) => {
         event.preventDefault();
@@ -629,25 +1079,12 @@
       });
       ["pointerenter", "focus", "touchstart"].forEach((type) => trigger.addEventListener(type, probe, { passive: true, once: true }));
     });
-
-    // The Contact section has its own button, so the floating one steps aside there.
-    const section = $("#contact");
-    if (section && "IntersectionObserver" in window) {
-      new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (document.activeElement !== fab) fab.hidden = entry.isIntersecting;
-          });
-        },
-        { rootMargin: "0px 0px -20% 0px" }
-      ).observe(section);
-    }
   }
 
   /* ---------- Start ---------- */
 
   // Each step is isolated so a mistake in one content entry cannot blank the page.
-  [applyLinks, renderWork, renderRecent, renderExperience, renderRutgers, renderTestimony, renderEducation].forEach((step) => {
+  [applyLinks, renderToday, renderJourney, renderVentures, renderWork, renderExperience, renderEducation].forEach((step) => {
     try {
       step();
     } catch (error) {

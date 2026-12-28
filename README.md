@@ -5,11 +5,11 @@ Personal site for Jack J. Liu. Plain HTML, CSS, and JavaScript with no build ste
 ## Files
 
 ```
-index.html               The page. The introduction, About, and Faith paragraphs are written here.
+index.html               The page. The introduction, Faith statement, Beyond finance, and Contact text are written here.
 projects/specsight.html  The SpecSight slides, shown one after another.
 404.html                 Shown for broken links.
 css/styles.css           All styling. Colors and fonts are the variables at the top.
-js/content.js            Your content: links, work, experience, coursework, involvement, events, education.
+js/content.js            Your content: today, journey, ventures, work, experience, education.
 js/main.js               Builds the page from content.js and runs the contact dialog. Rarely needs editing.
 worker/                  The contact form's server side. Runs on Cloudflare, not in the browser.
 wrangler.jsonc           Tells Cloudflare how to publish the site and run the worker.
@@ -40,19 +40,17 @@ Most content is in `js/content.js`. Each part has a short comment and, where use
 
 | To change | Edit |
 | --- | --- |
-| Email, LinkedIn, GitHub, resume link | `links` in `js/content.js` |
+| Email, LinkedIn, GitHub, resume link, testimony page link | `links` in `js/content.js` |
+| Where I am today (rewrite each semester) | `today` |
+| My journey: the three paths and their moments | `journey` |
+| Recent ventures | `ventures` (and `venturesShown`) |
 | Selected work | `work` |
-| Recent accomplishments | `recent` |
-| Jobs and leadership | `experience` |
-| Current courses | `coursework` |
-| Clubs and communities | `involvement` |
-| Upcoming events | `events` |
-| Schools, GPA, honors | `education` |
-| Your testimony (Faith section) | `testimony` |
-| Introduction, About, and Faith paragraphs | `index.html` |
+| Experience & service | `experience` |
+| Schools, GPA, coursework | `education` |
+| Introduction, Psalm 115:1, Faith statement, Rethinking Networking, Beyond finance, Contact, footer | `index.html` |
 | Colors and fonts | top of `css/styles.css` |
 
-**Events remove themselves.** Each event has an `ends` date and drops off the page the day after. The site never says you attended. If you want to mention an event afterwards, write a real reflection and add it yourself.
+**Journey moments.** Each moment needs `when` and `title`. Leave `text` as "" until you have written it; the star still shows its date and title. Add `future: true` to moments still ahead, and they fade into the distance.
 
 **Use exact status words.** "Registered", "Selected for the volunteer team", "Attend events" and "Member" mean different things. Write the one your evidence supports.
 
