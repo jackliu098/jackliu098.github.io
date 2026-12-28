@@ -376,7 +376,7 @@
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const wide = window.matchMedia("(min-width: 960px)");
     const coarse = window.matchMedia("(pointer: coarse)");
-    const state = { level: 1, id: null, index: -1, focus: 0, cam: null, home: null, frame: null, anim: 0, q: 0, hot: null, lock: 0, engaged: false, visible: true };
+    const state = { level: 1, id: null, index: -1, focus: 0, cam: null, home: null, frame: null, q: 0, hot: null, engaged: false, visible: true };
     const centerPath = paths.find((path) => path.milestones.some((m) => m.center));
     const centerIndex = centerPath ? centerPath.milestones.findIndex((m) => m.center) : -1;
     const tone = getComputedStyle(section || root);
@@ -506,10 +506,17 @@
 
     let far = null;
     let haze = null;
+    let deep = null;
     let layers = [];
+    let dots = []; // the smallest stars, kept at least a pixel across (see sharpen)
+    let scaled = []; // groups whose stars hold their size as the camera zooms
+    const painted = { s: 0 };
 
     function buildSky() {
       sky.textContent = "";
+      dots = [];
+      scaled = [];
+      painted.s = 0;
       const defs = svg("defs", {}, [
         gradient("cj-christ", [[0, "#fff6e2", 0.95], [0.12, "#f4dfb2", 0.55], [0.45, color("faith"), 0.16], [1, color("faith"), 0]]),
         gradient("cj-christ-aura", [[0, "#f4dfb2", 0.2], [0.35, color("faith"), 0.08], [1, color("faith"), 0]]),
@@ -537,20 +544,20 @@
 
       // Layers of decorative sky, from far to near. Each drifts at its own pace as the camera moves.
       const rand = seeded(7);
-      const field = (cls, count, area, radius, alpha, twinkleEvery) => {
+      // depth: how far the layer moves with the camera; seen: the zoom (against the overview) at which it is first clearly visible
+      const field = (cls, count, area, radius, alpha, twinkleEvery, depth, seen) => {
         const group = svg("g", { class: cls });
         for (let i = 0; i < count; i++) {
-          const dot = svg("circle", {
-            cx: (area[0] + rand() * area[2]).toFixed(1),
-            cy: (area[1] + rand() * area[3]).toFixed(1),
-            r: radius().toFixed(2),
-            opacity: alpha().toFixed(2),
-          });
-          if (twinkleEvery && i % twinkleEvery === 0) {
+          const r = Number(radius().toFixed(2));
+          const a = Number(alpha().toFixed(2));
+          const dot = svg("circle", { cx: (area[0] + rand() * area[2]).toFixed(1), cy: (area[1] + rand() * area[3]).toFixed(1), r, opacity: a });
+          const tw = Boolean(twinkleEvery && i % twinkleEvery === 0);
+          if (tw) {
             dot.setAttribute("class", "tw");
             dot.style.animationDuration = (4 + rand() * 6).toFixed(1) + "s";
             dot.style.animationDelay = (-rand() * 10).toFixed(1) + "s";
           }
+          dots.push({ el: dot, r, a, p: depth, seen, tw });
           group.appendChild(dot);
         }
         return group;
@@ -562,10 +569,10 @@
         [1080, 180, 380, 200, "gold"], [560, 640, 420, 220, "gold"], [-80, 760, 420, 260, "navy"],
       ].forEach(([cx, cy, rx, ry, tint]) => clouds.appendChild(svg("ellipse", { cx, cy, rx, ry, fill: "url(#cj-cloud-" + tint + ")" })));
 
-      far = field("c-far", 380, [-700, -450, 3000, 1900], () => (rand() < 0.08 ? 1.3 + rand() * 0.5 : 0.45 + rand() * 0.6), () => 0.1 + rand() * 0.35, 11);
-      const mid = field("c-mid", 120, [-300, -250, 2200, 1500], () => 0.7 + rand() * 0.9, () => 0.2 + rand() * 0.5, 4);
+      far = field("c-far", 380, [-700, -450, 3000, 1900], () => (rand() < 0.08 ? 1.3 + rand() * 0.5 : 0.45 + rand() * 0.6), () => 0.1 + rand() * 0.35, 11, 0.25, 1);
+      const mid = field("c-mid", 120, [-300, -250, 2200, 1500], () => 0.7 + rand() * 0.9, () => 0.2 + rand() * 0.5, 4, 0.55, 1);
       // Fine detail that only appears as the camera moves in.
-      const deep = field("c-deep", 220, [-120, -80, 1840, 1160], () => 0.3 + rand() * 0.45, () => 0.3 + rand() * 0.5, 9);
+      deep = field("c-deep", 220, [-120, -80, 1840, 1160], () => 0.3 + rand() * 0.45, () => 0.3 + rand() * 0.5, 9, 0.85, 1.6);
       const fore = svg("g", { class: "c-fore" });
       for (let i = 0; i < 9; i++) {
         fore.appendChild(svg("circle", { cx: (-200 + rand() * 2000).toFixed(1), cy: (-150 + rand() * 1300).toFixed(1), r: (3 + rand() * 3).toFixed(1), fill: "url(#cj-fore)", opacity: (0.25 + rand() * 0.25).toFixed(2) }));
@@ -592,9 +599,10 @@
           const y = box.y - 60 + r2() * (box.h + 120);
           const near = m.stars.reduce((best, s) => Math.min(best, Math.hypot(s.x - x, s.y - y)), Infinity);
           if (near < 34 || near > 170 || Math.hypot(christ.x - x, christ.y - y) < 60) continue;
-          const star = svg("g", { class: "c-dim" + (placed % 4 === 0 ? " tw" : ""), transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")", style: placed % 4 === 0 ? "animation-delay:" + (-r2() * 7).toFixed(1) + "s" : null }, [
-            svg("circle", { class: "c-st-s", r: (0.7 + r2() * 0.8).toFixed(2) }),
-          ]);
+          const dimR = Number((0.7 + r2() * 0.8).toFixed(2));
+          const dimDot = svg("circle", { class: "c-st-s", r: dimR });
+          const star = svg("g", { class: "c-dim" + (placed % 4 === 0 ? " tw" : ""), transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")", style: placed % 4 === 0 ? "animation-delay:" + (-r2() * 7).toFixed(1) + "s" : null }, [dimDot]);
+          dots.push({ el: dimDot, r: dimR, a: 0.7, dim: true });
           extra.appendChild(star);
           if (placed % 5 === 0) {
             const host = m.stars.reduce((best, s) => (Math.hypot(s.x - x, s.y - y) < Math.hypot(best.x - x, best.y - y) ? s : best), m.stars[0]);
@@ -638,9 +646,10 @@
           group.appendChild(s.node);
         });
 
-        group.addEventListener("pointerenter", () => state.level === 1 && light(m.id));
-        group.addEventListener("pointerleave", () => state.level === 1 && light(null));
+        group.addEventListener("pointerenter", () => state.level === 1 && hoverPath(m.id));
+        group.addEventListener("pointerleave", () => state.level === 1 && hoverPath(null));
         group.addEventListener("click", () => state.level === 1 && go(2, m.id, -1, { reveal: true }));
+        scaled.push(group);
         sky.appendChild(group);
       });
 
@@ -656,6 +665,7 @@
         ]),
       ]);
       center.addEventListener("click", () => state.level === 1 && centerPath && go(3, centerPath.id, centerIndex, { reveal: true }));
+      scaled.push(center);
       sky.appendChild(center);
       const centerStar = centerPath ? model.find((m) => m.id === centerPath.id).stars[centerIndex] : null;
       if (centerStar) centerStar.node = center;
@@ -677,8 +687,8 @@
             el("span", { class: "c-region-name", text: m.path.name }),
           ]);
           node.addEventListener("click", () => go(2, m.id, -1, { reveal: true }));
-          node.addEventListener("pointerenter", () => light(m.id));
-          node.addEventListener("pointerleave", () => light(null));
+          node.addEventListener("pointerenter", () => hoverPath(m.id));
+          node.addEventListener("pointerleave", () => hoverPath(null));
           overlay.appendChild(node);
           items.push({ node, x: m.name.x, y: m.name.y, kind: "region" });
         }
@@ -700,8 +710,10 @@
             go(3, m.id, s.index, {});
           });
           node.addEventListener("keydown", (event) => onStarKey(event, m, s.index));
-          ["pointerenter", "focus"].forEach((type) => node.addEventListener(type, () => heat(s, true)));
-          ["pointerleave", "blur"].forEach((type) => node.addEventListener(type, () => heat(s, false)));
+          node.addEventListener("pointerenter", () => hover(s, true));
+          node.addEventListener("pointerleave", () => hover(s, false));
+          node.addEventListener("focus", () => heat(s, true));
+          node.addEventListener("blur", () => heat(s, false));
           s.button = node;
           s.tag = tag;
           overlay.appendChild(node);
@@ -724,7 +736,10 @@
       if (star.node) star.node.classList.toggle("is-hot", on);
       if (star.button) star.button.classList.toggle("is-hot", on);
       (star.lines || []).forEach((line) => line.classList.toggle("is-hot", on));
-      if (!on && labelsPending) settleSoon();
+      if (!on && labelsPending && !motion.moving) {
+        labelsPending = false;
+        placeLabels(state.cam);
+      }
     }
 
     function light(id) {
@@ -734,10 +749,36 @@
       $$(".c-region", overlay).forEach((node) => node.classList.toggle("is-lit", node.dataset.path === id));
     }
 
+    // Hover follows the pointer, but not while the sky glides under a still cursor: every star
+    // the camera passed would light up and fade again. The latest hover is applied once it rests.
+    let wantHot = null;
+    let wantLit = null;
+    function hover(star, on) {
+      if (on) wantHot = star;
+      else if (wantHot === star) wantHot = null;
+      if (!motion.moving) heat(star, on);
+    }
+
+    function hoverPath(id) {
+      wantLit = id;
+      if (!motion.moving) light(id);
+    }
+
+    function catchHover() {
+      const focused = state.hot && state.hot.button === document.activeElement;
+      if (state.hot !== wantHot && !focused) {
+        if (state.hot) heat(state.hot, false);
+        if (wantHot) heat(wantHot, true);
+      }
+      light(wantLit);
+    }
+
     /* -- The camera -- */
 
     const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
-    const size = () => ({ W: view.clientWidth || 1, H: view.clientHeight || 1 });
+    // The view's exact size, measured on each layout: the sky and the labels use the same numbers.
+    let dims = { W: 1, H: 1 };
+    const size = () => dims;
 
     function fit(box, area) {
       const s = Math.min(area.w / Math.max(box.w, 1), area.h / Math.max(box.h, 1));
@@ -796,51 +837,42 @@
       const { W, H } = size();
       const vx = cam.x - cam.fx / cam.s;
       const vy = cam.y - cam.fy / cam.s;
-      sky.setAttribute("viewBox", [vx, vy, W / cam.s, H / cam.s].map((n) => n.toFixed(2)).join(" "));
-      sky.style.setProperty("--ss", Math.pow(cam.s, -0.55).toFixed(4));
+      sky.setAttribute("viewBox", [vx, vy, W / cam.s, H / cam.s].map((n) => n.toFixed(3)).join(" "));
+      // Only the zoom changes these; panning leaves them alone. They are set on the groups that
+      // need them, not on the whole sky, so the background stars are not restyled every frame.
+      if (cam.s !== painted.s) {
+        painted.s = cam.s;
+        const ss = Math.pow(cam.s, -0.55).toFixed(4);
+        scaled.forEach((group) => group.style.setProperty("--ss", ss));
+        const home = state.home || cam;
+        if (deep) deep.style.opacity = (clamp((cam.s / home.s - 1.2) / 1.4, 0, 1) * 0.9).toFixed(3);
+      }
       layers.forEach(([layer, p]) => layer.setAttribute("transform", depth(cam, p)));
-      const home = state.home || cam;
-      sky.style.setProperty("--z", clamp((cam.s / home.s - 1.2) / 1.4, 0, 1).toFixed(3));
       items.forEach((item) => {
         const x = (item.x - vx) * cam.s;
         const y = (item.y - vy) * cam.s;
-        item.node.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+        item.node.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0)";
+      });
+    }
+
+    // Stars smaller than a pixel shimmer as they move across the screen's pixels. Draw each at
+    // least MIN_DOT across where it is smallest, and dim it to match, so it gives the same light.
+    const MIN_DOT = 0.6;
+    function sharpen() {
+      const home = state.home.s;
+      dots.forEach((d) => {
+        const scale = d.dim ? Math.pow(home, 0.45) : home * Math.pow(d.seen, d.p);
+        const px = d.r * scale;
+        const f = px < MIN_DOT ? (px / MIN_DOT) ** 2 : 1;
+        d.el.setAttribute("r", (f < 1 ? MIN_DOT / scale : d.r).toFixed(2));
+        if (d.dim) d.el.style.opacity = f < 1 ? (d.a * f).toFixed(3) : "";
+        else d.el.setAttribute("opacity", (d.a * f).toFixed(3));
+        if (d.tw) d.el.style.setProperty("--f", f.toFixed(3));
       });
     }
 
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const mix = (a, b, t) => a + (b - a) * t;
-
-    function fly(target, ms) {
-      cancelAnimationFrame(state.anim);
-      state.anim = 0;
-      halt();
-      const from = state.cam;
-      if (!from || ms <= 0 || reduceMotion.matches) {
-        apply(target);
-        stage.classList.remove("is-moving");
-        return;
-      }
-      const start = performance.now();
-      stage.classList.add("is-moving");
-      const step = (now) => {
-        const t = Math.min(1, (now - start) / ms);
-        const e = ease(t);
-        apply({
-          x: mix(from.x, target.x, e),
-          y: mix(from.y, target.y, e),
-          s: Math.exp(mix(Math.log(from.s), Math.log(target.s), e)),
-          fx: mix(from.fx, target.fx, e),
-          fy: mix(from.fy, target.fy, e),
-        });
-        if (t < 1) state.anim = requestAnimationFrame(step);
-        else {
-          state.anim = 0;
-          stage.classList.remove("is-moving");
-        }
-      };
-      state.anim = requestAnimationFrame(step);
-    }
 
     /* -- Labels: each tries a few spots around its star and takes the first clear one -- */
 
@@ -864,6 +896,48 @@
     }
 
     const overlaps = (a, b, pad) => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+
+    const TAG_FADE = 200;
+
+    // The labels to place, most important first: the selected moment, Christ, then any label
+    // already showing, so one that is in view is not displaced by one appearing.
+    function labelQueue() {
+      const level = state.level;
+      const queue = items.filter((item) => item.tag && (level === 1 ? item.kind === "note" : item.kind === "star" && item.path === state.id));
+      const rank = (item) => (item.star && item.star.index === state.index ? 0 : item.star && item.star.center ? 1 : item.place && !item.node.classList.contains("is-tagless") ? 2 : 3);
+      return queue.sort((a, b) => rank(a) - rank(b));
+    }
+
+    function hideTag(item) {
+      clearTimeout(item.swap);
+      item.swap = 0;
+      item.node.classList.add("is-tagless");
+    }
+
+    function putTag(item, place) {
+      item.tag.style.transform = "translate(" + place.dx.toFixed(1) + "px," + place.dy.toFixed(1) + "px)";
+      item.tag.dataset.side = place.side;
+    }
+
+    function showTag(item, place) {
+      clearTimeout(item.swap);
+      item.swap = 0;
+      const showing = !item.node.classList.contains("is-tagless");
+      const moving = item.place && item.place.side !== place.side;
+      item.place = place;
+      if (showing && moving) {
+        // A label that changes sides fades out, moves while unseen, and fades back in.
+        item.node.classList.add("is-tagless");
+        item.swap = setTimeout(() => {
+          item.swap = 0;
+          putTag(item, place);
+          item.node.classList.remove("is-tagless");
+        }, TAG_FADE);
+        return;
+      }
+      putTag(item, place);
+      item.node.classList.remove("is-tagless");
+    }
 
     function placeLabels(cam) {
       const { W, H } = size();
@@ -891,14 +965,9 @@
         if (level === 1) taken.push({ x: p.x - w / 2, y: p.y - h / 2, w, h });
       });
 
-      const queue = items.filter((item) => item.tag && (level === 1 ? item.kind === "note" : item.kind === "star" && item.path === state.id));
-      queue.sort((a, b) => {
-        const rank = (item) => (item.star && item.star.index === state.index ? 0 : item.star && item.star.center ? 1 : 2);
-        return rank(a) - rank(b);
-      });
-
+      const queue = labelQueue();
       items.forEach((item) => {
-        if (item.tag && !queue.includes(item)) item.node.classList.add("is-tagless");
+        if (item.tag && !queue.includes(item)) hideTag(item);
       });
 
       queue.forEach((item) => {
@@ -907,6 +976,7 @@
         const h = item.tag.offsetHeight;
         const g = (item.r || 9) + 6;
         const d = g * 0.72;
+        const showing = item.place && !item.node.classList.contains("is-tagless");
         const spots = [
           ["right", g, -h / 2, 0],
           ["left", -g - w, -h / 2, 0],
@@ -923,16 +993,37 @@
           if (box.x < bounds.x || box.y < bounds.y || box.x + box.w > bounds.x + bounds.w || box.y + box.h > bounds.y + bounds.h) return;
           if (taken.some((other) => overlaps(box, other, 4))) return;
           if (dots.some((dot) => dot.star !== item.star && overlaps(box, { x: dot.p.x - dot.r, y: dot.p.y - dot.r, w: dot.r * 2, h: dot.r * 2 }, 2))) return;
-          const score = cost + segs.filter(([a, b]) => hitsRect(a, b, { x: box.x + 2, y: box.y + 2, w: box.w - 4, h: box.h - 4 })).length * 2.5;
+          // A label already showing keeps its side unless another is clearly better.
+          const stay = showing && item.place.side === side ? 1.2 : 0;
+          const score = cost - stay + segs.filter(([a, b]) => hitsRect(a, b, { x: box.x + 2, y: box.y + 2, w: box.w - 4, h: box.h - 4 })).length * 2.5;
           if (!best || score < best.score) best = { side, dx, dy, box, score };
         });
         const forced = item.star && item.star.index === state.index;
         if (!best && forced) best = { side: "right", dx: g, dy: -h / 2, box: { x: p.x + g, y: p.y - h / 2, w, h } };
-        item.node.classList.toggle("is-tagless", !best);
-        if (!best) return;
+        if (!best) {
+          hideTag(item);
+          return;
+        }
         taken.push(best.box);
-        item.tag.style.transform = "translate(" + best.dx.toFixed(1) + "px," + best.dy.toFixed(1) + "px)";
-        item.tag.dataset.side = best.side;
+        showTag(item, { side: best.side, dx: best.dx, dy: best.dy, w, h });
+      });
+    }
+
+    // While the camera moves, labels keep their places. One that comes to overlap a more
+    // important label fades out; nothing appears or moves until the camera rests.
+    function guardLabels(cam) {
+      if (state.level === 1) return;
+      const boxes = [];
+      labelQueue().forEach((item) => {
+        if (!item.place || item.node.classList.contains("is-tagless")) return;
+        const p = project(cam, item.x, item.y);
+        const box = { x: p.x + item.place.dx, y: p.y + item.place.dy, w: item.place.w, h: item.place.h };
+        const forced = item.star && item.star.index === state.index;
+        if (!forced && boxes.some((other) => overlaps(box, other, 2))) {
+          hideTag(item);
+          return;
+        }
+        boxes.push(box);
       });
     }
 
@@ -997,8 +1088,13 @@
         return;
       }
       crumbs.appendChild(crumb(m.path.name, () => go(2, m.id, -1, { focus: "star" })));
-      crumbs.appendChild(sep());
-      crumbs.appendChild(here(m.path.milestones[state.index].title));
+      // On a phone the moment's title is left to the panel below, so the bar stays one line.
+      const last = sep();
+      const moment = here(m.path.milestones[state.index].title);
+      last.classList.add("is-moment");
+      moment.classList.add("is-moment");
+      crumbs.appendChild(last);
+      crumbs.appendChild(moment);
     }
 
     function sync() {
@@ -1056,18 +1152,13 @@
       sync();
 
       const target = opts.fly === false ? Object.assign({}, state.cam) : camFor(level, state.id, state.index);
-      // Pulling back by zooming out never jumps forward again.
-      if (opts.pull && state.cam) target.s = Math.min(target.s, state.cam.s);
       setFrame(level, state.id, state.index);
-      // Arriving by zoom rather than flight: allow for where the camera already is.
-      if (opts.fly === false && state.cam && state.frame.hull) {
-        const q = nearestOnHull(state.frame.hull, state.cam.x, state.cam.y);
-        state.frame.slack = q ? q.d : 0;
-      }
+      // Arriving by zoom rather than flight: the camera stays where the visitor has it.
+      if (opts.fly === false) loosen();
       placeLabels(target);
       labelsPending = false;
       const across = before.id && state.id && before.id !== state.id;
-      if (opts.fly !== false) fly(target, opts.pull ? 1100 : level === 3 && before.level === 3 && !across ? 900 : across ? 1500 : 1350);
+      if (opts.fly !== false) fly(target, level === 3 && before.level === 3 && !across ? 900 : across ? 1500 : 1350);
       if (opts.reveal) reveal();
 
       const m = model.find((item) => item.id === state.id);
@@ -1111,7 +1202,7 @@
       const to = state.index + delta;
       if (!m || to < 0 || to >= m.stars.length) return;
       go(3, m.id, to, {});
-      if ((delta < 0 ? previous : next).disabled) (delta < 0 ? next : previous).focus();
+      if ((delta < 0 ? previous : next).disabled) (delta < 0 ? next : previous).focus({ preventScroll: true });
     }
 
     previous.addEventListener("click", () => step(-1));
@@ -1132,11 +1223,17 @@
       }
     });
 
-    /* -- Exploring freely: drag, edge panning, wheel and pinch zoom --
-       The camera stays inside a frame around the whole sky, and zooming far enough
-       out of a moment or a path pulls back to the level above it. */
+    /* -- Exploring freely: one loop moves the camera --
+       Flights between levels, drags, pinches, wheel zoom, momentum and edge panning all run
+       through frame(), once per display frame, so the sky, the stars, the lines and the labels
+       always move together. Zooming far enough out of a moment or a path moves up to the level
+       above it, without taking the camera away from where the visitor has it. */
 
-    const motion = { raf: 0, last: 0, vx: 0, vy: 0, goal: 0, ax: 0, ay: 0, px: 0, py: 0, inside: false, edgeSince: 0, drag: false, settle: 0 };
+    const motion = { raf: 0, last: 0, vx: 0, vy: 0, goal: 0, ax: 0, ay: 0, px: 0, py: 0, inside: false, edgeSince: 0, drag: false, dx: 0, dy: 0, flight: null, movedAt: 0, guardAt: 0, settled: true, moving: false };
+    const pointers = new Map();
+    let press = null;
+    let pinch = null;
+    let swallow = false;
     let labelsPending = false;
     let lastPageScroll = 0;
     window.addEventListener("scroll", () => (lastPageScroll = performance.now()), { passive: true });
@@ -1147,7 +1244,7 @@
     }
 
     // How far the camera may roam: the whole sky on the overview, the chosen path once inside it.
-    function setFrame(level, id, index) {
+    function setFrame(level, id) {
       if (!state.home) return;
       const grow = (r, k) => ({ x: r.x - r.w * k, y: r.y - r.h * k, w: r.w * (1 + 2 * k), h: r.h * (1 + 2 * k) });
       if (level === 1 || !id) {
@@ -1174,6 +1271,22 @@
       return inside ? null : best;
     }
 
+    // A camera already outside the frame (a flight cut short, a level changed by zooming) is
+    // given room where it is, and the room is taken back as the camera returns, so it never jumps.
+    function loosen() {
+      const F = state.frame;
+      const cam = state.cam;
+      if (!F || !cam) return;
+      if (F.hull) {
+        const q = nearestOnHull(F.hull, cam.x, cam.y);
+        F.slack = q ? q.d : 0;
+        return;
+      }
+      const v = viewRect(cam);
+      const out = { l: Math.max(0, F.x - v.x), r: Math.max(0, v.x + v.w - F.x - F.w), t: Math.max(0, F.y - v.y), b: Math.max(0, v.y + v.h - F.y - F.h) };
+      F.out = out.l || out.r || out.t || out.b ? Object.assign(out, { l0: out.l, r0: out.r, t0: out.t, b0: out.b, s: cam.s }) : null;
+    }
+
     function bound(cam) {
       const F = state.frame;
       if (!F) return cam;
@@ -1190,13 +1303,35 @@
         return cam;
       }
       const { W, H } = size();
+      const o = F.out;
+      let l = 0;
+      let r = 0;
+      let t = 0;
+      let b = 0;
+      if (o) {
+        // The room given shrinks to nothing as the camera zooms back out to the overview.
+        const home = state.home.s;
+        const k = o.s > home ? clamp((cam.s - home) / (o.s - home), 0, 1) : 0;
+        l = Math.min(o.l, o.l0 * k);
+        r = Math.min(o.r, o.r0 * k);
+        t = Math.min(o.t, o.t0 * k);
+        b = Math.min(o.b, o.b0 * k);
+      }
       const axis = (c, f, px, lo, len) => {
         const span = px / cam.s;
         if (span >= len) return lo + (len - span) / 2 + f / cam.s;
         return clamp(c, lo + f / cam.s, lo + len - (px - f) / cam.s);
       };
-      cam.x = axis(cam.x, cam.fx, W, F.x, F.w);
-      cam.y = axis(cam.y, cam.fy, H, F.y, F.h);
+      cam.x = axis(cam.x, cam.fx, W, F.x - l, F.w + l + r);
+      cam.y = axis(cam.y, cam.fy, H, F.y - t, F.h + t + b);
+      if (o) {
+        const v = viewRect(cam);
+        o.l = Math.min(l, Math.max(0, F.x - v.x));
+        o.r = Math.min(r, Math.max(0, v.x + v.w - F.x - F.w));
+        o.t = Math.min(t, Math.max(0, F.y - v.y));
+        o.b = Math.min(b, Math.max(0, v.y + v.h - F.y - F.h));
+        if (!(o.l || o.r || o.t || o.b)) F.out = null;
+      }
       return cam;
     }
 
@@ -1210,41 +1345,61 @@
       return state.level === 3 && wide.matches ? { x: 0, y: 0, w: W * 0.6, h: H } : { x: 0, y: 0, w: W, h: H };
     }
 
+    // While the camera glides (a flight, a drag, a pinch, a zoom, momentum), hover waits.
+    function setMoving(on) {
+      if (motion.moving === on) return;
+      motion.moving = on;
+      stage.classList.toggle("is-moving", on);
+    }
+
     function halt() {
       cancelAnimationFrame(motion.raf);
       motion.raf = 0;
       motion.vx = motion.vy = 0;
       motion.goal = 0;
+      motion.dx = motion.dy = 0;
+      motion.flight = null;
     }
 
     function wake() {
-      if (motion.raf || state.anim || !state.cam) return;
+      if (motion.raf || !state.cam) return;
       motion.last = performance.now();
-      motion.raf = requestAnimationFrame(tick);
+      motion.raf = requestAnimationFrame(frame);
     }
 
-    // The visitor takes the camera: stop any flight that is under way.
+    function fly(target, ms) {
+      halt();
+      if (!state.cam || ms <= 0 || reduceMotion.matches) {
+        apply(target);
+        rest();
+        return;
+      }
+      motion.flight = { from: Object.assign({}, state.cam), to: target, start: performance.now(), ms };
+      motion.settled = false;
+      wake();
+    }
+
+    // The visitor takes the camera: a flight under way stops where it is.
     function takeOver() {
-      if (state.anim) {
-        cancelAnimationFrame(state.anim);
-        state.anim = 0;
-        stage.classList.remove("is-moving");
+      if (motion.flight) {
+        motion.flight = null;
+        loosen();
       }
       stage.classList.add("is-explored");
     }
 
-    function settleSoon() {
-      clearTimeout(motion.settle);
-      motion.settle = setTimeout(() => {
-        if (motion.raf || state.anim || motion.drag || pinch) return;
-        // Never move a label out from under someone about to click it.
-        if (state.hot) {
-          labelsPending = true;
-          return;
-        }
-        labelsPending = false;
-        placeLabels(state.cam);
-      }, 180);
+    // The camera has come to rest: catch up on hover, then settle the labels.
+    function rest() {
+      motion.settled = true;
+      setMoving(false);
+      catchHover();
+      // Never move a label out from under someone about to click it.
+      if (state.hot) {
+        labelsPending = true;
+        return;
+      }
+      labelsPending = false;
+      placeLabels(state.cam);
     }
 
     function zoomBy(factor, ax, ay) {
@@ -1283,57 +1438,109 @@
       return { x: x * 0.55 * ramp, y: y * 0.55 * ramp, waiting: ramp === 0 };
     }
 
-    function tick(now) {
+    function frame(now) {
       motion.raf = 0;
-      if (state.anim || !state.cam) return;
+      if (!state.cam) return;
       const dt = clamp(now - motion.last, 1, 48);
       motion.last = now;
-      const cam = Object.assign({}, state.cam);
+      let cam = Object.assign({}, state.cam);
       let busy = false;
       let zoomed = false;
+      let push = null;
 
-      if (motion.goal) {
-        const s0 = cam.s;
-        let s1 = reduceMotion.matches ? motion.goal : s0 + (motion.goal - s0) * (1 - Math.exp(-dt / 90));
-        if (Math.abs(motion.goal - s1) / motion.goal < 0.003) {
-          s1 = motion.goal;
-          motion.goal = 0;
-        } else busy = true;
-        const wx = cam.x + (motion.ax - cam.fx) / s0;
-        const wy = cam.y + (motion.ay - cam.fy) / s0;
-        cam.s = s1;
-        cam.x = wx - (motion.ax - cam.fx) / s1;
-        cam.y = wy - (motion.ay - cam.fy) / s1;
-        zoomed = true;
+      if (motion.flight) {
+        const f = motion.flight;
+        const t = Math.min(1, (now - f.start) / f.ms);
+        const e = ease(t);
+        cam = {
+          x: mix(f.from.x, f.to.x, e),
+          y: mix(f.from.y, f.to.y, e),
+          s: Math.exp(mix(Math.log(f.from.s), Math.log(f.to.s), e)),
+          fx: mix(f.from.fx, f.to.fx, e),
+          fy: mix(f.from.fy, f.to.fy, e),
+        };
+        if (t < 1) busy = true;
+        else motion.flight = null;
+      } else {
+        // A drag moves the sky exactly with the pointer.
+        if (motion.dx || motion.dy) {
+          cam.x -= motion.dx / cam.s;
+          cam.y -= motion.dy / cam.s;
+          motion.dx = motion.dy = 0;
+        }
+
+        // Two fingers zoom about the point between them, and the map follows that point.
+        if (pinch && pinch.live) {
+          const lim = limits();
+          const s1 = clamp((pinch.s * pinch.dist) / pinch.d, lim.min, lim.max);
+          const wx = cam.x + (pinch.ox - cam.fx) / cam.s;
+          const wy = cam.y + (pinch.oy - cam.fy) / cam.s;
+          cam.s = s1;
+          cam.x = wx - (pinch.mx - cam.fx) / s1;
+          cam.y = wy - (pinch.my - cam.fy) / s1;
+          pinch.ox = pinch.mx;
+          pinch.oy = pinch.my;
+          pinch.live = false;
+          zoomed = true;
+        }
+
+        // Wheel and button zoom ease toward their goal about the point that was chosen.
+        if (motion.goal) {
+          const s0 = cam.s;
+          let s1 = reduceMotion.matches ? motion.goal : s0 + (motion.goal - s0) * (1 - Math.exp(-dt / 90));
+          if (Math.abs(motion.goal - s1) / motion.goal < 0.003) {
+            s1 = motion.goal;
+            motion.goal = 0;
+          } else busy = true;
+          const wx = cam.x + (motion.ax - cam.fx) / s0;
+          const wy = cam.y + (motion.ay - cam.fy) / s0;
+          cam.s = s1;
+          cam.x = wx - (motion.ax - cam.fx) / s1;
+          cam.y = wy - (motion.ay - cam.fy) / s1;
+          zoomed = true;
+        }
+
+        if (!motion.drag && (motion.vx || motion.vy)) {
+          cam.x -= (motion.vx * dt) / cam.s;
+          cam.y -= (motion.vy * dt) / cam.s;
+          const decay = Math.exp(-dt / 320);
+          motion.vx *= decay;
+          motion.vy *= decay;
+          if (Math.hypot(motion.vx, motion.vy) < 0.01) motion.vx = motion.vy = 0;
+          else busy = true;
+        }
+
+        push = edgePush(now);
+        if (push) {
+          cam.x += (push.x * dt) / cam.s;
+          cam.y += (push.y * dt) / cam.s;
+        }
+
+        const free = { x: cam.x, y: cam.y };
+        bound(cam);
+        if (cam.x !== free.x) motion.vx = 0;
+        if (cam.y !== free.y) motion.vy = 0;
       }
 
-      if (!motion.drag && (motion.vx || motion.vy)) {
-        cam.x -= (motion.vx * dt) / cam.s;
-        cam.y -= (motion.vy * dt) / cam.s;
-        const decay = Math.exp(-dt / 320);
-        motion.vx *= decay;
-        motion.vy *= decay;
-        if (Math.hypot(motion.vx, motion.vy) < 0.01) motion.vx = motion.vy = 0;
-        else busy = true;
-      }
-
-      const push = edgePush(now);
-      if (push) {
-        cam.x += (push.x * dt) / cam.s;
-        cam.y += (push.y * dt) / cam.s;
-      }
-
-      const free = { x: cam.x, y: cam.y };
-      bound(cam);
-      if (cam.x !== free.x) motion.vx = 0;
-      if (cam.y !== free.y) motion.vy = 0;
-      const moved = cam.x !== state.cam.x || cam.y !== state.cam.y || cam.s !== state.cam.s;
+      const was = state.cam;
+      const moved = cam.x !== was.x || cam.y !== was.y || cam.s !== was.s || cam.fx !== was.fx || cam.fy !== was.fy;
       if (push && (push.waiting || moved)) busy = true;
-      if (moved) apply(cam);
-      if (zoomed) checkLevel(now);
-      if (state.anim) return;
-      if (busy) motion.raf = requestAnimationFrame(tick);
-      if (moved) settleSoon();
+      if (moved) {
+        apply(cam);
+        motion.movedAt = now;
+        motion.settled = false;
+      }
+      if (zoomed) checkLevel();
+
+      const gliding = Boolean(motion.flight || motion.drag || pinch || motion.goal || motion.vx || motion.vy);
+      setMoving(gliding);
+      if (moved && !motion.flight && now - motion.guardAt > 100) {
+        motion.guardAt = now;
+        guardLabels(cam);
+      }
+      if (!motion.settled && !gliding && now - motion.movedAt >= 160) rest();
+      const waiting = !motion.settled && !motion.drag && !pinch;
+      if (!motion.raf && (busy || waiting)) motion.raf = requestAnimationFrame(frame);
     }
 
     // Zoom thresholds between levels, with a gap between them so a level never flickers.
@@ -1358,38 +1565,29 @@
       return best && best.d < 280 ? best.id : null;
     }
 
-    function checkLevel(now) {
-      if (now < state.lock || !state.cam) return;
+    // Zooming moves between levels; the camera itself stays with the visitor's zoom.
+    function checkLevel() {
+      if (!state.cam) return;
       const s = state.cam.s;
-      const pull = (level, id) => {
-        state.lock = now + 1300;
-        go(level, id, -1, { pull: true });
-      };
       if (state.level > 1) {
         const t = thresholds(state.id);
         if (state.level === 3) {
           const out = Math.min(camFor(3, state.id, state.index).s * 0.75, camFor(2, state.id).s * 0.97);
-          if (out > t.down && s < out) return pull(2, state.id);
+          if (out > t.down && s < out) return go(2, state.id, -1, { fly: false });
         }
-        if (s < t.down) pull(1, null);
+        if (s < t.down) go(1, null, -1, { fly: false });
         return;
       }
       const id = nearestPath(state.cam);
-      if (id && s > thresholds(id).up) {
-        state.lock = now + 500;
-        go(2, id, -1, { fly: false });
-      }
+      if (id && s > thresholds(id).up) go(2, id, -1, { fly: false });
     }
 
     const spot = (event) => {
       const r = view.getBoundingClientRect();
       return { x: event.clientX - r.left, y: event.clientY - r.top };
     };
-    const pointers = new Map();
-    let press = null;
-    let pinch = null;
-    let swallow = false;
 
+    // Input only records what the visitor did; frame() moves the camera.
     view.addEventListener("pointerdown", (event) => {
       if (!state.cam || (event.pointerType === "mouse" && event.button !== 0)) return;
       const p = spot(event);
@@ -1397,16 +1595,23 @@
       state.engaged = true;
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
-        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: state.cam.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
-        press = null;
-        motion.drag = false;
+        const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
         takeOver();
         halt();
+        pinch = { d, s: state.cam.s, dist: d, mx, my, ox: mx, oy: my, live: false };
+        press = null;
+        motion.drag = false;
+        view.classList.remove("is-dragging");
+        setMoving(true);
         pointers.forEach((_, id) => {
           try { view.setPointerCapture(id); } catch (error) { /* the pointer is already gone */ }
         });
         return;
       }
+      // Touching the map while it coasts stops it there.
+      motion.vx = motion.vy = 0;
       // On a phone, one finger on the overview still scrolls the page.
       if (event.pointerType === "touch" && state.level === 1) return;
       press = { id: event.pointerId, x: p.x, y: p.y, lx: p.x, ly: p.y, lt: event.timeStamp, vx: 0, vy: 0, dragging: false };
@@ -1423,19 +1628,11 @@
 
       if (pinch && pointers.size >= 2) {
         const [a, b] = [...pointers.values()];
-        const mx = (a.x + b.x) / 2;
-        const my = (a.y + b.y) / 2;
-        const lim = limits();
-        const cam = Object.assign({}, state.cam);
-        const s1 = clamp((pinch.s * (Math.hypot(a.x - b.x, a.y - b.y) || 1)) / pinch.d, lim.min, lim.max);
-        const wx = cam.x + (pinch.mx - cam.fx) / cam.s;
-        const wy = cam.y + (pinch.my - cam.fy) / cam.s;
-        cam.s = s1;
-        cam.x = wx - (mx - cam.fx) / s1;
-        cam.y = wy - (my - cam.fy) / s1;
-        pinch.mx = mx;
-        pinch.my = my;
-        apply(bound(cam));
+        pinch.mx = (a.x + b.x) / 2;
+        pinch.my = (a.y + b.y) / 2;
+        pinch.dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        pinch.live = true;
+        wake();
         return;
       }
 
@@ -1446,6 +1643,7 @@
           motion.drag = true;
           takeOver();
           halt();
+          setMoving(true);
           view.classList.add("is-dragging");
           try { view.setPointerCapture(event.pointerId); } catch (error) { /* the pointer is already gone */ }
         }
@@ -1457,10 +1655,9 @@
         press.lx = p.x;
         press.ly = p.y;
         press.lt = event.timeStamp;
-        const cam = Object.assign({}, state.cam);
-        cam.x -= dx / cam.s;
-        cam.y -= dy / cam.s;
-        apply(bound(cam));
+        motion.dx += dx;
+        motion.dy += dy;
+        wake();
         return;
       }
 
@@ -1475,8 +1672,9 @@
           press = null;
           swallow = true;
           setTimeout(() => (swallow = false), 0);
-          checkLevel(performance.now());
-          settleSoon();
+          checkLevel();
+          motion.settled = false;
+          wake();
         }
         return;
       }
@@ -1491,8 +1689,8 @@
           motion.vx = clamp(press.vx, -3, 3);
           motion.vy = clamp(press.vy, -3, 3);
         }
+        motion.settled = false;
         wake();
-        settleSoon();
       }
       press = null;
       motion.drag = false;
@@ -1513,23 +1711,38 @@
       if (state.level === 1) state.engaged = false;
     });
 
-    // The wheel zooms only once someone is clearly using the map, never while they scroll past it.
+    // The wheel zooms only once someone is clearly using the map, never while they scroll past
+    // it. Each wheel gesture (events less than WHEEL_GAP apart, trackpad momentum included) is
+    // decided once, when it begins: one that is zooming the map stays with the map to its end,
+    // so the page never starts scrolling partway through a zoom.
+    const WHEEL_GAP = 240;
+    const wheel = { last: 0, map: false };
     view.addEventListener("wheel", (event) => {
       if (!state.cam) return;
       const now = performance.now();
       const pinching = event.ctrlKey; // a trackpad pinch arrives as a wheel event with Ctrl held
       if (pinching) event.preventDefault();
-      if (now < state.lock) {
+      const fresh = now - wheel.last > WHEEL_GAP;
+      wheel.last = now;
+      if (fresh) wheel.map = pinching || ((state.level > 1 || state.engaged) && now - lastPageScroll >= 450);
+      else if (pinching) wheel.map = true;
+      if (!wheel.map) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+      const dy = clamp(event.deltaY * unit, -160, 160);
+      if (!dy) {
         event.preventDefault();
         return;
       }
-      if (!pinching && ((state.level === 1 && !state.engaged) || now - lastPageScroll < 450)) return;
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
-      const dy = clamp(event.deltaY * unit, -160, 160);
-      if (!dy) return;
       const factor = Math.exp(-dy * (pinching ? 0.01 : 0.0022));
-      // All the way out on the overview: let the page scroll on.
-      if (factor < 1 && state.level === 1 && (motion.goal || state.cam.s) <= limits().min * 1.001) return;
+      // All the way out on the overview, a new gesture scrolls the page on.
+      if (factor < 1 && state.level === 1 && (motion.goal || state.cam.s) <= limits().min * 1.001) {
+        if (fresh && !pinching) {
+          wheel.map = false;
+          return;
+        }
+        event.preventDefault();
+        return;
+      }
       event.preventDefault();
       const p = spot(event);
       zoomBy(factor, p.x, p.y);
@@ -1540,34 +1753,51 @@
       new IntersectionObserver((entries) => {
         state.visible = entries[0].isIntersecting;
         mount.classList.toggle("is-asleep", !state.visible);
-        if (!state.visible) halt();
+        if (!state.visible && state.cam) {
+          // A flight finishes at once rather than leaving the camera partway.
+          if (motion.flight) apply(motion.flight.to);
+          halt();
+          if (!motion.settled) rest();
+        }
       }).observe(view);
     }
 
-    /* -- Size: rebuild when the shape of the view changes, re-aim the camera always -- */
+    /* -- Size: rebuild when the shape of the view changes; otherwise keep the visitor's place -- */
 
     let pending = 0;
     function relayout() {
       pending = 0;
-      const { W, H } = size();
-      if (W < 10 || H < 10) return;
-      const q = clamp(W / H / 1.6, 0.5, 1);
+      const box = view.getBoundingClientRect();
+      if (box.width < 10 || box.height < 10) return;
+      const before = dims;
+      dims = { W: box.width, H: box.height };
+      const q = clamp(dims.W / dims.H / 1.6, 0.5, 1);
+      let rebuilt = false;
       if (!model.length || Math.abs(q - state.q) > 0.02) {
         state.q = q;
         computeModel();
         buildSky();
         buildOverlay();
         sync();
+        rebuilt = true;
       }
       state.home = camFor(1);
-      const target = camFor(state.level, state.id, state.index);
-      setFrame(state.level, state.id, state.index);
+      painted.s = 0;
+      sharpen();
+      const explored = !rebuilt && state.cam && !motion.flight && stage.classList.contains("is-explored");
+      let target = camFor(state.level, state.id, state.index);
+      if (explored) {
+        // The same stars stay under the same part of the view.
+        const c = state.cam;
+        target = { x: c.x, y: c.y, s: c.s, fx: (c.fx * dims.W) / before.W, fy: (c.fy * dims.H) / before.H };
+      } else if (motion.flight) target = motion.flight.to;
       halt();
-      cancelAnimationFrame(state.anim);
-      state.anim = 0;
-      stage.classList.remove("is-moving");
+      setFrame(state.level, state.id, state.index);
+      if (explored) bound(target);
       placeLabels(target);
       apply(target);
+      motion.settled = true;
+      setMoving(false);
     }
     const schedule = () => {
       if (!pending) pending = requestAnimationFrame(relayout);
