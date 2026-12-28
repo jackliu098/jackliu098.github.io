@@ -48,8 +48,8 @@ window.SITE = {
   today: {
     written: "December 2026",
     paragraphs: [
-      "I recently finished my first semester at Rutgers Business School with a 4.0 GPA. While I'm incredibly grateful for how the semester went academically, what I'm most thankful for are the friendships I've developed and everything I've learned from the people around me.",
-      "One of my favorite things about this semester has been getting to know the people around me. Whether it was through my classes, clubs, fellowships, or simply asking someone to grab coffee, I've learned so much from hearing about other people's experiences, the decisions they've made, and the ways God has worked in their lives. I've especially appreciated the upperclassmen who have taken time out of their schedules to get to know me, answer my questions, and share what they've learned throughout college.",
+      "I recently finished my first semester at Rutgers Business School with a 4.0 GPA. As grateful as I am for how things went academically, I genuinely don't think I could have anticipated how much God would teach me in just one semester.",
+      "Some of the most meaningful things I've learned have come through the friendships I've made in my classes, clubs, and fellowships. I've especially enjoyed spending time with upperclassmen, hearing their testimonies, asking questions, and learning from the experiences they've had throughout college.",
       "Spiritually, these past few months have been some of the most transformative of my life. I've developed a genuine excitement for studying Scripture, spending time in prayer, and understanding how God calls me to live. Through InterVarsity and Epic Christian Fellowship, I've experienced a community that has challenged, encouraged, and loved me in ways I'm still learning to extend to others.",
       "Looking toward the spring, I'm excited to continue growing in my faith, serve within my fellowships, deepen my understanding of finance, and build upon the relationships I've been blessed with.",
       "When I first came to Rutgers, I never imagined that in a single semester, God would answer prayers I had been bringing before Him for years.",
@@ -79,6 +79,7 @@ window.SITE = {
      paths meet. */
   journey: {
     meeting: "All three paths meet at Rutgers University, Fall 2026.",
+    meetingLabel: "Rutgers University · Fall 2026",   // the small star where the paths meet
     paths: [
       {
         id: "faith",
@@ -238,7 +239,7 @@ window.SITE = {
           {
             when: "2022–2026",
             title: "Business Administration Magnet Program",
-            text: "Four years that took me from stocks, portfolios, and Excel through accounting and economics to ethics, entrepreneurship, and business law, with a speaker series that included Steve Forbes.",
+            text: "Over four years, I took classes on everything from stocks, portfolios, and Excel to accounting, economics, ethics, entrepreneurship, and business law. The program's speaker series even included Steve Forbes.",
           },
           { when: "High school", title: "DECA and FBLA", text: "I qualified for the DECA and FBLA state competitions four times." },
           {
@@ -270,9 +271,10 @@ window.SITE = {
        imageAlt: "What the photo shows",
        imageFocus: "50% 50%",                            // which part stays in view when cropped
        link: { label: "Read my post on LinkedIn", href: "https://..." },
+       // or links: [ { label, href }, { label, href } ] for more than one
      },
   -------------------------------------------------------------------------- */
-  venturesShown: 4,
+  venturesShown: 6,   // once there are more entries than this, the rest sit behind "View all ventures"
   ventures: [
     {
       date: "December 2026",
@@ -303,8 +305,11 @@ window.SITE = {
       date: "November 2026",
       title: "Mastering the Art of Networking",
       where: "Rutgers Career Exploration and Success · Busch Student Center",
-      text: "I heard from Michael Goldberg, founder of Knock Out Networking, on treating networking as getting to know people rather than a transaction. I came away with his PEEC method (Profession, Expertise, Environments, Call to Action) for introducing myself without sounding rehearsed.",
-      link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7529599454354685952/" },
+      text: "I heard from Michael Goldberg, founder of Knock Out Networking, about treating networking as getting to know people rather than as a transaction. It's something I've been thinking about this semester, and I wrote more about it in my reflection on networking. I also came away with his PEEC method (Profession, Expertise, Environments, Call to Action) for introducing myself without sounding rehearsed.",
+      links: [
+        { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7529599454354685952/" },
+        { label: "Read my reflection on networking", href: "#rethinking-networking" },
+      ],
     },
     {
       date: "Fall 2026",
@@ -365,11 +370,12 @@ window.SITE = {
         { value: "120+", label: "Business plan pages" },
       ],
       figuresNote: "Academic simulation. All financial figures are projections.",
-      image: "assets/projects/specsight/cover-thumb.jpg",
-      imageAlt: "Cover slide of the SpecSight presentation: round glasses with colored lenses above the name SpecSight",
+      image: "assets/projects/specsight/cover-thumb.jpg?v=2",
+      imageAlt: "Cover slide of the SpecSight presentation: round glasses with green and orange lenses beside the SpecSight name and the line One Lens. Every Vision.",
       links: [
         { label: "View presentation", note: "22 slides", href: "projects/specsight.html" },
-        { label: "Download presentation", note: "PDF, 3.3 MB", href: "assets/projects/specsight-presentation.pdf", download: true },
+        { label: "See the financial analysis", note: "slides 18–21", href: "projects/specsight.html#financials" },
+        { label: "Download presentation", note: "PDF, 2.1 MB", href: "assets/projects/specsight-presentation.pdf?v=2", download: true },
       ],
     },
   ],

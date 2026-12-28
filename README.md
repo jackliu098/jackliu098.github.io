@@ -7,7 +7,7 @@ Personal site for Jack J. Liu. Plain HTML, CSS, and JavaScript with no build ste
 ```
 index.html               The page. The introduction, My journey introduction, Faith statement, Beyond finance, and Contact text are written here.
 testimony.html           My testimony, in seven chapters. Chapter 5 has the Selah photo, the video, and my original written testimony.
-projects/specsight.html  The SpecSight slides, shown one after another.
+projects/specsight.html  The SpecSight slides, shown one after another, with the financial slides (18 to 21) linked at the top.
 404.html                 Shown for broken links.
 css/styles.css           All styling. Colors and fonts are the variables at the top.
 js/content.js            Your content: today, journey, ventures, work, experience, education.
@@ -50,11 +50,15 @@ Most content is in `js/content.js`. Each part has a short comment and, where use
 | Selected work | `work` |
 | Experience & service | `experience` |
 | Schools, GPA, coursework | `education` |
-| Introduction, Psalm 115:1, My journey introduction, Faith statement, Rethinking Networking, Beyond finance (with the tennis photos), Contact, footer, and the photo beside Where I am today | `index.html` |
+| Introduction, Psalm 115:1, My journey introduction, Faith statement, Rethinking Networking, Beyond finance (with the restaurant photo), Contact, footer, and the photo beside Where I am today | `index.html` |
 | The testimony | `testimony.html` |
 | Colors and fonts | top of `css/styles.css` |
 
 **Journey moments.** Each moment needs `when` and `title`. Leave `text` as "" until you have written it; the star still shows its date and title. Add `future: true` to moments still ahead, and they fade into the distance. A moment can also have an `image` or a `verse`, shown beside its text, and `link: chapter("making-room")` links it to a chapter of the testimony. For more than one link, use `links: [ ... ]` instead; a link with `video: "selah-dialog"` opens the Selah video on the page.
+
+**Where the stars sit.** The map is one night sky (about 1600 × 1000 units, Christ at the center, 800 × 400). Each star's position is set by hand in `SKY` near the top of the journey code in `js/main.js`: one `[x, y, size]` entry per moment, in the same order as `js/content.js`, plus `branches` for extra lines between moments that belong together. If you add a moment, add a position for it there too (a moment without one is placed next to the last star of its path). Labels place themselves around each star and hide rather than overlap when space is tight; the star stays selectable.
+
+**Recent ventures.** All entries show until there are more than `venturesShown` (6); the rest then sit behind "View all ventures". An entry can have `link`, or `links: [ ... ]` for more than one.
 
 **Photos in Recent ventures.** Add `image`, `imageAlt` (what the photo shows), and optionally `imageFocus` to keep part of the photo in view when it is cropped, for example `"50% 60%"` to keep the lower middle.
 
@@ -84,7 +88,7 @@ Keep the resume to one page. The Resume section shows that image as a single she
 
 ## The SpecSight presentation
 
-`assets/projects/specsight-presentation.pdf` is the original class presentation with two changes only: the slide background is recolored to match the site, and the three advertisement slides are removed. Every other slide is untouched. `assets/projects/specsight/` holds one image per slide for the slides page, plus the cover thumbnail used on the home page.
+`assets/projects/specsight-presentation.pdf` is the December 2026 version of the presentation (22 slides, 2.1 MB), used exactly as supplied. `assets/projects/specsight/` holds one 1920 × 1080 image per slide for the slides page, plus the 880 × 496 cover thumbnail used on the home page. Pages link to these files with `?v=2` so browsers and link previews fetch the new versions; raise the number if you replace them again, and update the size in the download labels on `projects/specsight.html` and in `js/content.js`.
 
 The full business plan, the original 25-slide file, and the financial model are deliberately not in this folder. This repository is public, so anything saved here can be read and copied by anyone, even if no page links to it.
 

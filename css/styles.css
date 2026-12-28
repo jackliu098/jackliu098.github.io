@@ -338,6 +338,9 @@ button {
 }
 
 .row-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
   margin-top: 0.25rem;
 }
 
@@ -1068,6 +1071,88 @@ button {
   border: 1px solid var(--line);
 }
 
+.deck-finance {
+  max-width: 1000px;
+  padding-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+
+.deck-finance h2,
+.deck-all {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.deck-finance .row-text {
+  max-width: 62ch;
+  margin-top: 0.75rem;
+}
+
+.deck-finance-list {
+  display: grid;
+  gap: 1.5rem 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.deck-finance-list a {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.deck-finance-list img {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--line);
+  transition: border-color 0.2s ease;
+}
+
+.deck-finance-list a:hover img,
+.deck-finance-list a:focus-visible img {
+  border-color: var(--accent);
+}
+
+.deck-finance-num {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.deck-finance-title {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+
+.deck-finance-list a:hover .deck-finance-title {
+  text-decoration-color: currentColor;
+}
+
+.deck-finance-list p {
+  margin-top: 0.3rem;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.deck-all {
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 600px) {
+  .deck-finance-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .deck-finance-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .slides img {
   width: 100%;
 }
@@ -1195,6 +1280,11 @@ button {
 
 .section-body > .verse {
   margin-bottom: 2.75rem;
+}
+
+/* Scripture inside a reflection, between two paragraphs */
+.prose > .verse {
+  margin: 1.75rem 0;
 }
 
 .intro-text p + p {
@@ -1549,6 +1639,7 @@ button {
   --accent-soft: rgba(197, 164, 109, 0.6);
   position: relative;
   overflow: hidden;
+  overflow: clip; /* clip, not hide, so the sky can stay in view beside a long moment */
   padding-block: clamp(3rem, 7vw, 5rem) clamp(3.5rem, 8vw, 5.5rem);
   background: var(--sky);
   color: var(--sky-text);
@@ -1575,151 +1666,626 @@ button {
 }
 
 .constellation {
+  --sky-h: clamp(26rem, 64svh, 36rem);
   margin-top: clamp(2rem, 5vw, 3.25rem);
 }
 
-/* The overview and a single path sit side by side; choosing a path slides the view right. */
+@media (min-width: 960px) {
+  .constellation {
+    --sky-h: clamp(34rem, 76vh, 46rem);
+  }
+}
+
+/* Where you are on the map, and the way back out */
+.c-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--sky-line);
+}
+
+.c-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.35rem;
+  min-width: 0;
+  font-size: 0.9375rem;
+}
+
+.c-crumb {
+  padding-left: 0;
+  color: var(--sky-text);
+}
+
+.c-crumb-here {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  color: var(--sky-ink);
+}
+
+.c-sep {
+  color: var(--muted);
+}
+
+.c-zoom-out {
+  padding-right: 0;
+  color: var(--sky-ink);
+}
+
+.c-zoom-icon {
+  position: relative;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.c-zoom-icon::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.4rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+
+.c-zoom-icon::after {
+  content: "";
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  width: 0.35rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+/* The sky: an SVG the camera moves over, with buttons and labels laid on top */
 .c-stage {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.c-view {
+  position: relative;
+  height: var(--sky-h);
   overflow: hidden;
-  transition: height 600ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-.c-track {
-  display: flex;
-  align-items: flex-start;
-  transition: transform 800ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.c-pane {
-  flex: 0 0 100%;
-  min-width: 0;
-}
-
-.c-stage.is-path .c-track {
-  transform: translateX(-100%);
-}
-
-/* The pane that has slid out of view is hidden once the slide ends. */
-.c-pane--path,
-.c-stage.is-path .c-pane--overview {
-  visibility: hidden;
-  transition: visibility 0s 800ms;
-}
-
-.c-pane--overview,
-.c-stage.is-path .c-pane--path {
-  visibility: visible;
-  transition: visibility 0s;
-}
-
-/* Overview map */
-.c-map {
+.c-sky {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  max-width: 58rem;
-  height: auto;
-  margin-inline: auto;
-  overflow: visible;
+  height: 100%;
+  overflow: hidden;
+  /* Fade the edges so the map melts into the section's own sky */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
 }
 
-.c-path {
-  --c: var(--c-academics);
+.c-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.c-far circle {
+  fill: var(--c-academics);
+}
+
+.c-const {
+  transition: opacity 900ms ease;
+}
+
+.c-stage[data-level="1"] .c-const {
   cursor: pointer;
-  transition: opacity 300ms ease;
 }
 
-.c-path[data-path="faith"] {
-  --c: var(--c-faith);
+.c-stage:not([data-level="1"]) .c-sky {
+  pointer-events: none;
 }
 
-.c-path[data-path="career"] {
-  --c: var(--c-career);
+.c-stage:not([data-level="1"]) .c-const:not(.is-active),
+.c-stage.is-hovering .c-const:not(.is-lit) {
+  opacity: 0.22;
 }
 
-.c-lines {
-  fill: none;
+.c-st-s {
+  transform: scale(calc(var(--ss, 1) * var(--k, 1)));
+}
+
+.c-edge,
+.c-tether,
+.c-spur,
+.c-st-ring,
+.c-hit {
+  vector-effect: non-scaling-stroke;
+}
+
+.c-edge {
   stroke: var(--c);
-  stroke-width: 1;
-  opacity: 0.4;
-  transition: opacity 300ms ease;
+  stroke-width: 1px;
+  stroke-opacity: 0.55;
+  stroke-linecap: round;
+  transition: stroke-opacity 600ms ease;
+}
+
+.c-edge.is-branch {
+  stroke-opacity: 0.3;
+  stroke-dasharray: 1 5;
+}
+
+.c-edge.is-ahead {
+  stroke-opacity: 0.4;
+  stroke-dasharray: 3 5;
+}
+
+.c-tether {
+  stroke: var(--c);
+  stroke-width: 1px;
+  stroke-opacity: 0.32;
+  stroke-dasharray: 2 6;
 }
 
 .c-hit {
   fill: none;
   stroke: transparent;
-  stroke-width: 40;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: 28px;
   pointer-events: stroke;
 }
 
-.c-star {
-  fill: var(--c);
-  transition: filter 300ms ease;
+.c-const.is-lit .c-edge,
+.c-const.is-active .c-edge {
+  stroke-opacity: 0.8;
 }
 
-.c-label {
-  font-family: var(--font-serif);
-  font-size: 26px;
-  fill: var(--c);
+.c-const.is-active .c-edge.is-branch {
+  stroke-opacity: 0.42;
 }
 
-.c-map--narrow .c-label {
-  font-size: 36px;
+.c-st-core {
+  fill: #fff;
+  fill: color-mix(in srgb, var(--c) 40%, #fff);
 }
 
-.c-map.is-focused .c-path:not(.is-lit) {
-  opacity: 0.25;
+.c-st-ring {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1px;
+  opacity: 0;
+  transition: opacity 300ms ease;
 }
 
-.c-path.is-lit .c-lines {
-  opacity: 0.85;
+.c-st.is-future .c-st-core {
+  fill: var(--sky);
+  stroke: var(--c);
+  stroke-width: 0.9;
 }
 
-.c-path.is-lit .c-star {
-  filter: drop-shadow(0 0 5px var(--c));
-}
-
-.c-threads line {
-  stroke: var(--c-faith);
-  stroke-width: 0.8;
-  stroke-dasharray: 2 5;
+.c-st.is-future .c-st-glow {
   opacity: 0.35;
 }
 
-.c-cross line {
-  stroke: var(--c-faith);
-  stroke-width: 1;
+.c-st.is-hot .c-st-ring,
+.c-christ.is-hot .c-st-ring {
+  opacity: 0.6;
+}
+
+.c-st.is-selected .c-st-ring,
+.c-christ.is-selected .c-st-ring {
+  opacity: 1;
+}
+
+/* Smaller stars, faint in the overview, brighter once you are inside a constellation */
+.c-sec {
   opacity: 0.35;
+  transition: opacity 1200ms ease 200ms;
 }
 
-.c-cross circle {
-  fill: var(--c-faith);
-  opacity: 0.8;
+.c-const.is-active .c-sec {
+  opacity: 1;
 }
 
-.c-center {
+.c-dim circle {
+  fill: var(--c);
+  opacity: 0.7;
+}
+
+.c-spur {
+  stroke: var(--c);
+  stroke-width: 0.75px;
+  stroke-opacity: 0.16;
+}
+
+.c-meet-core {
+  fill: #fff;
+}
+
+.c-meet {
+  transition: opacity 600ms ease;
+}
+
+.c-stage:not([data-level="1"]) .c-meet {
+  opacity: 0;
+}
+
+.c-christ {
   cursor: pointer;
 }
 
-.c-halo {
-  fill: var(--c-faith);
-  opacity: 0.16;
+.c-stage:not([data-level="1"]) .c-christ {
+  cursor: default;
 }
 
-.c-core {
-  fill: #fff6e2;
-  filter: drop-shadow(0 0 6px var(--c-faith));
+.c-christ-core {
+  fill: #fffaf0;
 }
 
+.c-christ .c-st-ring {
+  stroke: #f4dfb2;
+}
+
+.c-christ-glow,
+.c-flare {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c-breathe 7s ease-in-out infinite;
+}
+
+.tw {
+  animation: c-twinkle 6s ease-in-out infinite;
+}
+
+@keyframes c-breathe {
+  50% {
+    opacity: 0.78;
+  }
+}
+
+@keyframes c-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Labels and buttons that ride on top of the stars */
+.c-star-btn,
+.c-region,
+.c-note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  will-change: transform;
+}
+
+.c-star-btn {
+  --c: var(--c-academics);
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  border-radius: 50%;
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 300ms ease, visibility 0s 300ms;
+}
+
+.c-star-btn.is-on {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 600ms ease 650ms, visibility 0s;
+}
+
+.c-star-btn:focus {
+  outline: none;
+}
+
+.c-star-btn:focus-visible::before {
+  content: "";
+  position: absolute;
+  inset: 0.45rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--sky-ink);
+}
+
+.c-tag {
+  position: absolute;
+  left: 1.375rem;
+  top: 1.375rem;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 11rem;
+  line-height: 1.25;
+  text-shadow: 0 0 3px var(--sky), 0 0 8px var(--sky), 0 0 14px var(--sky);
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.c-tag[data-side="left"],
+.c-tag[data-side$=" left"] {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.c-tag[data-side="above"],
+.c-tag[data-side="below"] {
+  align-items: center;
+  text-align: center;
+}
+
+.c-star-btn .c-tag {
+  pointer-events: auto;
+}
+
+.c-when {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+.c-name {
+  font-size: 0.875rem;
+  color: var(--sky-ink);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+  transition: color 200ms ease, text-decoration-color 200ms ease;
+}
+
+.c-star-btn:hover .c-name,
+.c-star-btn:focus-visible .c-name {
+  text-decoration-color: var(--c);
+}
+
+.c-star-btn.is-selected .c-name {
+  font-weight: 600;
+  text-decoration-color: var(--c);
+}
+
+.c-star-btn.is-future .c-name {
+  color: var(--sky-text);
+}
+
+.c-star-btn.is-tagless .c-tag,
+.c-note.is-tagless .c-tag {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.c-region {
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 400ms ease, visibility 0s 400ms;
+}
+
+.c-region-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.35rem 0.6rem;
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--c);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  pointer-events: auto;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 200ms ease;
+}
+
+.c-region.is-lit .c-region-name,
+.c-region:hover .c-region-name {
+  text-decoration-color: currentColor;
+}
+
+.c-note {
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 400ms ease, visibility 0s 400ms;
+}
+
+.c-note .c-tag {
+  left: 0;
+  top: 0;
+}
+
+.c-note .c-name {
+  font-size: 0.8125rem;
+  color: var(--sky-text);
+}
+
+.c-note.is-christ .c-name {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: #f4dfb2;
+}
+
+.c-note.is-christ .c-tag {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.c-stage[data-level="1"] .c-region,
+.c-stage[data-level="1"] .c-note {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 600ms ease 500ms, visibility 0s;
+}
+
+/* One moment, in full */
+.c-panel {
+  --c: var(--c-academics);
+  position: relative;
+  z-index: 2;
+  padding: 1.5rem 0 0;
+  border-top: 1px solid var(--sky-line);
+  animation: c-panel-in 500ms ease 250ms both;
+}
+
+.c-panel[hidden] {
+  display: none;
+}
+
+@keyframes c-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+.c-detail-when {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+.c-detail-title {
+  margin-top: 0.4rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--sky-ink);
+}
+
+.c-detail-text {
+  max-width: 60ch;
+  margin-top: 0.85rem;
+  font-size: 1rem;
+}
+
+.c-detail-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 14rem;
+  margin-top: 1.25rem;
+  border: 1px solid var(--sky-line);
+}
+
+.c-detail-verse {
+  margin: 1.25rem 0 0;
+}
+
+.c-detail-verse p {
+  font-size: 1.25rem;
+  color: var(--sky-ink);
+}
+
+.c-detail-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.c-detail-link .text-link,
+.c-steps .text-btn {
+  padding-left: 0;
+  color: var(--sky-ink);
+}
+
+.c-steps {
+  display: flex;
+  gap: 1.75rem;
+  margin-top: 0.75rem;
+  padding-bottom: 0.25rem;
+}
+
+.c-steps .text-btn[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Wide screens: the sky keeps 60% and the moment takes the remaining 40% beside it */
+@media (min-width: 960px) {
+  .c-stage {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .c-view {
+    grid-area: 1 / 1 / 2 / 3;
+    position: sticky;
+    top: calc(var(--header-h) + 0.5rem);
+    align-self: start;
+  }
+
+  .c-panel {
+    grid-area: 1 / 2 / 2 / 3;
+    min-height: var(--sky-h);
+    padding: 2.25rem 0 2rem 2.5rem;
+    border-top: 0;
+    background: linear-gradient(90deg, rgba(7, 17, 32, 0) 0, rgba(7, 17, 32, 0.84) 2.25rem, rgba(7, 17, 32, 0.92));
+    animation-name: c-panel-side;
+  }
+
+  @keyframes c-panel-side {
+    from {
+      opacity: 0;
+      transform: translateX(1.5rem);
+    }
+  }
+}
+
+@media (max-width: 599px) {
+  .c-tag {
+    max-width: 8.5rem;
+  }
+
+  .c-star-btn .c-when {
+    display: none;
+  }
+
+  .c-name {
+    font-size: 0.8125rem;
+  }
+
+  .c-region-name {
+    font-size: 1.125rem;
+  }
+}
+
+/* The three paths, listed under the sky */
 .c-caption {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 0 1rem;
-  margin-top: 1rem;
+  margin-top: 0.75rem;
   font-size: 0.9375rem;
   text-align: center;
   color: var(--muted);
@@ -1742,7 +2308,7 @@ button {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: 0 2rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   border-top: 1px solid var(--sky-line);
 }
 
@@ -1775,6 +2341,9 @@ button {
   font-size: 1.5rem;
   line-height: 1.2;
   color: var(--c);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
 }
 
 .c-pick-name::before {
@@ -1801,7 +2370,8 @@ button {
 }
 
 .c-pick:hover .c-pick-name::before,
-.c-pick:focus-visible .c-pick-name::before {
+.c-pick:focus-visible .c-pick-name::before,
+.c-pick[aria-pressed="true"] .c-pick-name::before {
   box-shadow: 0 0 10px 2px var(--c);
 }
 
@@ -1811,392 +2381,37 @@ button {
   transform: none;
 }
 
-/* One path, in order */
-.c-pane--path {
-  --c: var(--c-academics);
-}
-
-.c-pane--path[data-path="faith"] {
-  --c: var(--c-faith);
-}
-
-.c-pane--path[data-path="career"] {
-  --c: var(--c-career);
-}
-
-.c-path-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--sky-line);
-}
-
-.c-back {
-  padding-left: 0;
-  color: var(--sky-ink);
-}
-
-.c-switch {
-  display: flex;
-  gap: 0 0.5rem;
-}
-
-.c-switch-btn {
-  color: var(--muted);
-  text-decoration-color: transparent;
-}
-
-.c-switch-btn[aria-pressed="true"] {
-  color: var(--sky-ink);
+.c-pick[aria-pressed="true"] .c-pick-name {
   text-decoration-color: var(--c);
-}
-
-.c-title {
-  margin-top: 1.5rem;
-  font-family: var(--font-serif);
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 400;
-  line-height: 1.1;
-  color: var(--c);
-}
-
-.c-title:focus {
-  outline: none;
-}
-
-.c-blurb {
-  margin-top: 0.4rem;
-}
-
-/* Each star rises or falls by --dy (from -1 to 1) times 18% of the row's height;
-   18 matches AMP in js/main.js. --s makes some stars a little brighter than others. */
-.c-line {
-  position: relative;
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  margin-top: 0.75rem;
-}
-
-.c-moment {
-  position: relative;
-  height: 16rem;
-}
-
-/* The line from this star to the next one */
-.c-segs {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.c-seg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.c-seg--down {
-  display: none;
-}
-
-.c-seg line {
-  stroke: var(--c);
-  stroke-width: 1;
-  opacity: 0.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.c-seg.is-ahead line {
-  stroke-dasharray: 3 5;
-  opacity: 0.35;
-}
-
-.c-star-btn {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.c-dot {
-  position: absolute;
-  top: calc(50% + var(--dy, 0) * 18%);
-  left: calc(50% + var(--dx, 0) * 100%);
-  width: calc(0.7rem * var(--s, 1));
-  height: calc(0.7rem * var(--s, 1));
-  margin: calc(-0.35rem * var(--s, 1)) 0 0 calc(-0.35rem * var(--s, 1));
-  border-radius: 50%;
-  background: var(--c);
-  transition: transform 300ms ease, box-shadow 300ms ease;
-}
-
-.c-label-text {
-  position: absolute;
-  left: calc(50% + var(--dx, 0) * 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  width: 170%;
-  transform: translateX(-50%);
-  text-align: center;
-}
-
-.c-moment:nth-child(odd) .c-label-text {
-  bottom: calc(50% - var(--dy, 0) * 18% + 1.1rem);
-}
-
-.c-moment:nth-child(even) .c-label-text {
-  top: calc(50% + var(--dy, 0) * 18% + 1.1rem);
-}
-
-.c-moment:first-child .c-label-text {
-  left: 0;
-  width: 150%;
-  transform: none;
-  text-align: left;
-}
-
-.c-moment:last-child .c-label-text {
-  left: auto;
-  right: 0;
-  width: 150%;
-  transform: none;
-  text-align: right;
-}
-
-.c-when {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c);
-}
-
-.c-name {
-  font-family: var(--font-serif);
-  font-size: 1rem;
-  line-height: 1.25;
-  color: var(--sky-text);
-  transition: color 300ms ease;
-}
-
-.c-star-btn:hover .c-name,
-.c-moment.is-selected .c-name {
-  color: var(--sky-ink);
-}
-
-.c-star-btn:hover .c-dot {
-  transform: scale(1.35);
-}
-
-.c-moment.is-selected .c-dot {
-  transform: scale(1.7);
-  box-shadow: 0 0 0 3px var(--sky), 0 0 14px 3px var(--c);
-}
-
-.c-moment.is-center .c-dot {
-  width: 1rem;
-  height: 1rem;
-  margin: -0.5rem 0 0 -0.5rem;
-  background: #fff6e2;
-  box-shadow: 0 0 10px 2px var(--c-faith);
-}
-
-.c-moment.is-future {
-  opacity: var(--fade, 0.5);
-}
-
-.c-moment.is-future .c-dot {
-  border: 1px solid var(--c);
-  background: var(--sky);
-}
-
-.c-star-btn:focus-visible {
-  outline: none;
-}
-
-.c-star-btn:focus-visible .c-dot {
-  outline: 2px solid var(--sky-ink);
-  outline-offset: 5px;
-}
-
-.c-detail {
-  max-width: 44rem;
-  margin-top: 0.25rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--sky-line);
-}
-
-/* A photo or verse beside the moment's text */
-.c-detail.has-aside {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-  grid-template-rows: auto 1fr;
-  gap: 0 3rem;
-  align-items: start;
-  max-width: 64rem;
-}
-
-.c-detail.has-aside .c-detail-aside {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-
-.c-detail.has-aside .c-steps {
-  grid-column: 1;
-}
-
-.c-detail-aside > * + * {
-  margin-top: 1.25rem;
-}
-
-.c-detail-verse {
-  margin: 0.2rem 0 0;
-}
-
-.c-detail-verse p {
-  font-size: 1.3125rem;
-  color: var(--sky-ink);
-}
-
-.c-detail-when {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c);
-}
-
-.c-detail-title {
-  margin-top: 0.4rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 400;
-  line-height: 1.15;
-  color: var(--sky-ink);
-}
-
-.c-detail-image {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: min(100%, 32rem);
-  max-height: 22rem;
-  border: 1px solid var(--sky-line);
-}
-
-.c-detail-text {
-  max-width: 60ch;
-  margin-top: 0.9rem;
-}
-
-.c-detail-link {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.75rem;
-  margin-top: 0.5rem;
-}
-
-.c-detail-link .text-link,
-.c-steps .text-btn {
-  padding-left: 0;
-  color: var(--sky-ink);
-}
-
-.c-steps {
-  display: flex;
-  gap: 1.5rem;
-  margin-top: 1rem;
-}
-
-.c-steps .text-btn[disabled] {
-  opacity: 0.35;
-  cursor: default;
-}
-
-/* Phones and tablets: a single path runs top to bottom, its stars wandering a little
-   left and right, and each moment opens in place. */
-@media (max-width: 959px) {
-  .c-line {
-    display: block;
-    margin-top: 1rem;
-    padding-left: 0.5rem; /* room for the selected star's glow */
-  }
-
-  .c-moment {
-    height: auto;
-  }
-
-  .c-segs {
-    top: 1.3rem;
-    left: 0;
-    width: 28px;
-  }
-
-  .c-seg--across {
-    display: none;
-  }
-
-  .c-seg--down {
-    display: block;
-  }
-
-  .c-star-btn {
-    position: relative;
-    inset: auto;
-    display: block;
-    min-height: 3.25rem;
-    padding: 0.55rem 0 0.55rem 2.4rem;
-    text-align: left;
-  }
-
-  /* Centered 1.3rem from the top, to line up with the line segments. */
-  .c-dot {
-    top: 1.3rem;
-    left: calc(14px + var(--dy, 0) * 8px);
-  }
-
-  .c-line .c-moment:nth-child(n) .c-label-text {
-    position: static;
-    width: auto;
-    transform: none;
-    text-align: left;
-  }
-
-  .c-moment .c-detail {
-    margin: 0.25rem 0 1.25rem 2.4rem;
-    padding-top: 1rem;
-  }
-
-  .c-detail.has-aside {
-    display: block;
-  }
-
-  .c-detail-aside {
-    margin-top: 1.5rem;
-  }
-
-  .c-title {
-    margin-top: 1.25rem;
-  }
 }
 
 @media (max-width: 759px) {
   .c-legend {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c-pick {
+    padding: 0.8rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw,
+  .c-christ-glow,
+  .c-flare,
+  .c-panel {
+    animation: none;
+  }
+
+  .c-const,
+  .c-sec,
+  .c-star-btn,
+  .c-star-btn.is-on,
+  .c-region,
+  .c-note,
+  .c-stage[data-level="1"] .c-region,
+  .c-stage[data-level="1"] .c-note {
+    transition: none;
   }
 }
 
