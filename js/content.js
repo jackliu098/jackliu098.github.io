@@ -257,14 +257,18 @@ window.SITE = {
   },
 
   /* ---- Recent ventures --------------------------------------------------------
-     Newest first. The first `venturesShown` entries are on the page; the rest
-     appear after "View all ventures".
+     Earliest first, so the section reads in the order things happened.
+     `term` groups entries by semester: once there is more than one term,
+     each gets a heading, the newest term comes first, and entries inside a
+     term stay earliest first. Use the real date where you know it, and only
+     the semester (e.g. "Fall 2026") where you don't.
 
      {
-       date: "November 2026",
+       term: "Spring 2027",
+       date: "February 2027",
        title: "What it was",
        where: "Who ran it, and where",
-       text: ["A paragraph.", "Another paragraph."],     // or one "string"
+       text: "One to three sentences.",                   // or ["Paragraph one.", "Paragraph two."]
        takeawayLabel: "A question I left with",          // optional
        takeaway: "One sentence.",                        // optional
        image: "assets/photos/your-photo.webp",           // optional
@@ -274,18 +278,42 @@ window.SITE = {
        // or links: [ { label, href }, { label, href } ] for more than one
      },
   -------------------------------------------------------------------------- */
-  venturesShown: 6,   // once there are more entries than this, the rest sit behind "View all ventures"
   ventures: [
     {
-      date: "December 2026",
-      title: "InterVarsity Christmas Gathering",
-      where: "InterVarsity Christian Fellowship · Rutgers University–New Brunswick",
-      text: "I helped set up AV for InterVarsity's Christmas gathering. After a semester of being welcomed into this fellowship, I was grateful for the chance to serve the people who had made Rutgers feel like home.",
-      image: "assets/photos/christmas-gathering.webp",
-      imageAlt: "InterVarsity members gathered in a lecture hall for a group photo at the Christmas gathering",
-      imageFocus: "50% 55%",
+      term: "Fall 2026",
+      date: "October 2026",
+      title: "Ascend Tri-State Student Conference",
+      where: "Hosted by PwC · New York City",
+      image: "assets/photos/ascend-conference.webp",
+      imageAlt: "Jack seated between two other attendees at the Ascend Tri-State Student Conference",
+      imageFocus: "50% 40%",
+      text: "I spent a Friday in New York at Ascend's student conference, which brought together nearly 300 students from 19 schools. Between the workshops, panels, and Career Expo, I met students from other schools and talked with professionals about their careers. My biggest takeaway was that you don't need a perfect plan to try something new.",
+      link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/posts/jackjliu_ascend-studentiag-rutgersbusinessschool-ugcPost-7520479629262954496-Cv4v/" },
     },
     {
+      term: "Fall 2026",
+      date: "Fall 2026",
+      title: "Selah Retreat at Lake Champion",
+      where: "InterVarsity Christian Fellowship · Lake Champion",
+      text: "At Selah, I found genuine fellowship in places where I wasn't even looking for it. One of those places was my bunk bed, where I was studying for a supply chain midterm.",
+      image: "assets/photos/selah-lake-champion.webp",
+      imageAlt: "The InterVarsity retreat group gathered on the grass at the edge of Lake Champion",
+      imageFocus: "50% 50%",
+      link: { label: "Read about Selah in my testimony", href: "testimony.html#making-room" },
+    },
+    {
+      term: "Fall 2026",
+      date: "November 2026",
+      title: "Mastering the Art of Networking",
+      where: "Rutgers Career Exploration and Success · Busch Student Center",
+      text: "I heard from Michael Goldberg, founder of Knock Out Networking, about treating networking as getting to know people rather than as a transaction. It made me more aware of how I go into conversations, and since then I've been trying to focus on actually getting to know the person I'm talking with. I wrote more about this in my reflection on networking. I also came away with his PEEC method (Profession, Expertise, Environments, Call to Action) for introducing myself without sounding rehearsed.",
+      links: [
+        { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7529599454354685952/" },
+        { label: "Read my reflection on networking", href: "#rethinking-networking" },
+      ],
+    },
+    {
+      term: "Fall 2026",
       date: "November 2026",
       title: "New York Venture Summit",
       where: "youngStartup Ventures · Javits Center, New York City",
@@ -302,34 +330,14 @@ window.SITE = {
       link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7536147411673501697/" },
     },
     {
-      date: "November 2026",
-      title: "Mastering the Art of Networking",
-      where: "Rutgers Career Exploration and Success · Busch Student Center",
-      text: "I heard from Michael Goldberg, founder of Knock Out Networking, about treating networking as getting to know people rather than as a transaction. It's something I've been thinking about this semester, and I wrote more about it in my reflection on networking. I also came away with his PEEC method (Profession, Expertise, Environments, Call to Action) for introducing myself without sounding rehearsed.",
-      links: [
-        { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7529599454354685952/" },
-        { label: "Read my reflection on networking", href: "#rethinking-networking" },
-      ],
-    },
-    {
-      date: "Fall 2026",
-      title: "Selah Retreat at Lake Champion",
-      where: "InterVarsity Christian Fellowship · Lake Champion",
-      text: "At Selah, I found genuine fellowship in places where I wasn't even looking for it. One of those places was my bunk bed, where I was studying for a supply chain midterm.",
-      image: "assets/photos/selah-lake-champion.webp",
-      imageAlt: "The InterVarsity retreat group gathered on the grass at the edge of Lake Champion",
-      imageFocus: "50% 50%",
-      link: { label: "Read about Selah in my testimony", href: "testimony.html#making-room" },
-    },
-    {
-      date: "October 2026",
-      title: "Ascend Tri-State Student Conference",
-      where: "Hosted by PwC · New York City",
-      image: "assets/photos/ascend-conference.webp",
-      imageAlt: "Jack seated between two other attendees at the Ascend Tri-State Student Conference",
-      imageFocus: "50% 40%",
-      text: "I spent a Friday in New York at Ascend's student conference, which brought together nearly 300 students from 19 schools. Between the workshops, panels, and Career Expo, I met students from other schools and talked with professionals about their careers. My takeaway: you don't need a perfect plan to try something new.",
-      link: { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/posts/jackjliu_ascend-studentiag-rutgersbusinessschool-ugcPost-7520479629262954496-Cv4v/" },
+      term: "Fall 2026",
+      date: "December 2026",
+      title: "InterVarsity Christmas Gathering",
+      where: "InterVarsity Christian Fellowship · Rutgers University–New Brunswick",
+      text: "I helped set up AV for InterVarsity's Christmas gathering. After a semester of being welcomed into this fellowship, I was grateful for the chance to serve the people who had made Rutgers feel like home.",
+      image: "assets/photos/christmas-gathering.webp",
+      imageAlt: "InterVarsity members gathered in a lecture hall for a group photo at the Christmas gathering",
+      imageFocus: "50% 55%",
     },
   ],
 

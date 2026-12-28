@@ -46,7 +46,7 @@ Most content is in `js/content.js`. Each part has a short comment and, where use
 | Email, LinkedIn, GitHub, resume link, testimony page link | `links` in `js/content.js` |
 | Where I am today (rewrite each semester) | `today` |
 | My journey: the three paths and their moments | `journey` |
-| Recent ventures | `ventures` (and `venturesShown`) |
+| Recent ventures | `ventures` |
 | Selected work | `work` |
 | Experience & service | `experience` |
 | Schools, GPA, coursework | `education` |
@@ -58,7 +58,7 @@ Most content is in `js/content.js`. Each part has a short comment and, where use
 
 **Where the stars sit.** The map is one night sky (about 1600 × 1000 units, Christ at the center, 800 × 400). Each star's position is set by hand in `SKY` near the top of the journey code in `js/main.js`: one `[x, y, size]` entry per moment, in the same order as `js/content.js`, plus `branches` for extra lines between moments that belong together. If you add a moment, add a position for it there too (a moment without one is placed next to the last star of its path). Labels place themselves around each star and hide rather than overlap when space is tight; the star stays selectable.
 
-**Recent ventures.** All entries show until there are more than `venturesShown` (6); the rest then sit behind "View all ventures". An entry can have `link`, or `links: [ ... ]` for more than one.
+**Recent ventures.** List entries earliest first and give each a `term` (for example `"Fall 2026"`). Every entry shows. Once there is more than one term, each term gets a small heading, the newest term comes first, and entries inside a term stay earliest first. An entry can have `link`, or `links: [ ... ]` for more than one.
 
 **Photos in Recent ventures.** Add `image`, `imageAlt` (what the photo shows), and optionally `imageFocus` to keep part of the photo in view when it is cropped, for example `"50% 60%"` to keep the lower middle.
 

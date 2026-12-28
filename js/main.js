@@ -175,10 +175,8 @@
     if (!target) return;
 
     const items = SITE.ventures || [];
-    const limit = Number(SITE.venturesShown) > 0 ? Number(SITE.venturesShown) : items.length;
-    const extra = [];
 
-    items.forEach((item, index) => {
+    function row(item) {
       const body = el("div", {}, [
         el("h3", { class: "row-title", text: item.title }),
         item.where && el("p", { class: "meta", text: item.where }),
@@ -200,26 +198,24 @@
       }
       const itemLinks = (hasItems(item.links) ? item.links : [item.link]).filter((link) => link && link.href);
       if (itemLinks.length) body.appendChild(el("p", { class: "row-link" }, itemLinks.map((link) => anchor(link.href, link.label, "text-link"))));
-
-      const article = el("article", { class: "xp" }, [el("p", { class: "meta xp-date", text: item.date }), body]);
-      if (index >= limit) {
-        article.hidden = true;
-        extra.push(article);
-      }
-      target.appendChild(article);
-    });
-
-    const more = $("#ventures-more");
-    if (more && extra.length) {
-      more.parentElement.hidden = false;
-      more.addEventListener("click", () => {
-        extra.forEach((article) => (article.hidden = false));
-        more.parentElement.hidden = true;
-        const heading = $(".row-title", extra[0]);
-        heading.setAttribute("tabindex", "-1");
-        heading.focus();
-      });
+      return el("article", { class: "xp" }, [el("p", { class: "meta xp-date", text: item.date }), body]);
     }
+
+    // Entries are listed earliest first. Group them by term; the newest term comes first.
+    const terms = [];
+    items.forEach((item) => {
+      const name = item.term || "";
+      let group = terms.find((t) => t.name === name);
+      if (!group) terms.push((group = { name, items: [] }));
+      group.items.push(item);
+    });
+    terms.reverse();
+
+    terms.forEach((group) => {
+      const rows = el("div", { class: "rows" }, group.items.map(row));
+      if (terms.length > 1 && group.name) target.appendChild(el("h3", { class: "term-title", text: group.name }));
+      target.appendChild(rows);
+    });
 
     const section = $("#ventures");
     if (section) section.hidden = !hasItems(items);
