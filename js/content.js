@@ -78,8 +78,6 @@ window.SITE = {
      The moment marked `center: true` is the bright star where the three
      paths meet. */
   journey: {
-    meeting: "All three paths meet at Rutgers University, Fall 2026.",
-    meetingLabel: "Rutgers University · Fall 2026",   // the small star where the paths meet
     paths: [
       {
         id: "faith",
@@ -312,7 +310,7 @@ window.SITE = {
       where: "Rutgers Career Exploration and Success · Busch Student Center",
       image: "assets/photos/mastering-networking.webp",
       imageAlt: "Jack Liu and Michael Goldberg at Rutgers University's Mastering the Art of Networking event.",
-      text: "I heard from Michael Goldberg, founder of Knock Out Networking, about treating networking as getting to know people rather than as a transaction. It made me more aware of how I go into conversations, and since then I've been trying to focus on actually getting to know the person I'm talking with. I wrote more about this in my reflection on networking. I also came away with his PEEC method (Profession, Expertise, Environments, Call to Action) for introducing myself without sounding rehearsed.",
+      text: "I heard from Michael Goldberg, founder of Knock Out Networking, about treating networking as getting to know people rather than as a transaction. It made me more aware of how I go into conversations, and since then I've been trying to focus on actually getting to know the person I'm talking with. I also came away with his PEEC method (Profession, Expertise, Environments, Call to Action) for introducing myself without sounding rehearsed.",
       links: [
         { label: "Read my post on LinkedIn", href: "https://www.linkedin.com/feed/update/urn:li:activity:7529599454354685952/" },
         { label: "Read my reflection on networking", href: "#rethinking-networking" },
@@ -404,18 +402,18 @@ window.SITE = {
       group: "Professional",
       items: [
         {
-          role: "Head Waiter, Front of House",
-          org: "Mango Mango",
-          location: "Morganville, NJ",
-          date: "Jun – Sep 2026",
-          text: "Promoted to head waiter in my first week. I coordinated a five-person front-of-house team that served 400 to 500 customers on a 13-hour launch-period day, when the restaurant set a single-day sales record of about $15,000.",
-        },
-        {
           role: "Volunteer, Registration and Event Operations",
           org: "The New York Venture Summit",
           location: "Javits Center, New York City",
           date: "Nov 2026",
           text: "Spent two days on the volunteer team for a summit that brought together over 800 industry professionals and about 190 selected startups.",
+        },
+        {
+          role: "Head Waiter, Front of House",
+          org: "Mango Mango",
+          location: "Morganville, NJ",
+          date: "Jun – Sep 2026",
+          text: "Promoted to head waiter in my first week. I coordinated a five-person front-of-house team that served 400 to 500 customers on a 13-hour launch-period day, when the restaurant set a single-day sales record of about $15,000.",
         },
       ],
       note: "At Rutgers I attend Scholars of Finance and Ascend events and networking sessions, and I plan to take on a larger role in both.",
@@ -460,18 +458,18 @@ window.SITE = {
       group: "Ministry",
       items: [
         {
-          role: "Worship Leader, AV Technician & Youth Mentor",
-          org: "Monmouth Community Christian Church – Joywok",
-          location: "Holmdel, NJ",
-          date: "Jan 2021 – Jun 2026",
-          text: "Directed weekly worship and technical production for about 30 attendees, and more than 100 at major events, supervising a three-person AV team. Trained five AV volunteers and mentored more than 15 younger students.",
-        },
-        {
           role: "Participant",
           org: "InterVarsity and Epic Christian Fellowship",
           location: "Rutgers University–New Brunswick",
           date: "Fall 2026 – Present",
           text: "I take part in weekly small groups and Bible studies with both fellowships, attended InterVarsity's Selah retreat at Lake Champion, and set up the AV for InterVarsity's Christmas party. In spring 2027 I'll serve on InterVarsity's prayer and AV teams and on Epic's praise team.",
+        },
+        {
+          role: "Worship Leader, AV Technician & Youth Mentor",
+          org: "Monmouth Community Christian Church – Joywok",
+          location: "Holmdel, NJ",
+          date: "Jan 2021 – Jun 2026",
+          text: "Directed weekly worship and technical production for about 30 attendees, and more than 100 at major events, supervising a three-person AV team. Trained five AV volunteers and mentored more than 15 younger students.",
         },
       ],
     },

@@ -344,7 +344,6 @@
   // `branches` join two moments that belong together beyond their order in time.
   const SKY = {
     center: { x: 800, y: 400 },
-    meeting: { x: 712, y: 560 },
     paths: {
       academics: {
         name: { x: 222, y: 118 },
@@ -393,8 +392,7 @@
     const zoomOutButton = control("Zoom out", "c-ic-minus");
     const zoomInButton = control("Zoom in", "c-ic-plus");
     const resetButton = control("Reset view", "c-ic-reset");
-    const allButton = el("button", { class: "text-btn c-all", type: "button", "aria-label": "Return to all three paths", text: "All paths" });
-    const controls = el("div", { class: "c-controls", role: "group", "aria-label": "Map view" }, [zoomOutButton, zoomInButton, resetButton, allButton]);
+    const controls = el("div", { class: "c-controls", role: "group", "aria-label": "Map view" }, [zoomOutButton, zoomInButton, resetButton]);
     const bar = el("div", { class: "c-bar" }, [crumbs, controls]);
 
     const sky = svg("svg", { class: "c-sky", focusable: "false", "aria-hidden": "true", preserveAspectRatio: "xMidYMid meet" });
@@ -430,7 +428,6 @@
           el("span", { class: "c-center-mark", "aria-hidden": "true" }),
           "At the center: " + centerPath.milestones[centerIndex].title,
         ]),
-      journey.meeting && el("span", { class: "c-meeting", text: journey.meeting }),
     ]);
     const centerButton = $(".c-center-btn", caption);
     if (centerButton) centerButton.addEventListener("click", () => go(3, centerPath.id, centerIndex, { focus: "star", reveal: true }));
@@ -441,7 +438,6 @@
 
     let model = [];
     let christ = null;
-    let meeting = null;
     let items = [];
 
     function computeModel() {
@@ -455,7 +451,6 @@
         return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
       };
       christ = { x: C.x, y: C.y };
-      meeting = { x: mapX(SKY.meeting.x), y: SKY.meeting.y };
 
       model = paths.map((path, p) => {
         const layout = SKY.paths[path.id] || { stars: [], branches: [] };
@@ -519,7 +514,6 @@
         gradient("cj-christ", [[0, "#fff6e2", 0.95], [0.12, "#f4dfb2", 0.55], [0.45, color("faith"), 0.16], [1, color("faith"), 0]]),
         gradient("cj-christ-aura", [[0, "#f4dfb2", 0.2], [0.35, color("faith"), 0.08], [1, color("faith"), 0]]),
         gradient("cj-christ-inner", [[0, "#fffaf0", 1], [0.45, "#fff1d2", 0.5], [1, "#f4dfb2", 0]]),
-        gradient("cj-meet", [[0, "#ffffff", 0.7], [0.4, "#eae8e2", 0.18], [1, "#eae8e2", 0]]),
         gradient("cj-cloud-navy", [[0, "#243a5e", 0.22], [0.55, "#1a2c4a", 0.08], [1, "#1a2c4a", 0]]),
         gradient("cj-cloud-gold", [[0, color("faith"), 0.06], [0.6, color("faith"), 0.02], [1, color("faith"), 0]]),
         gradient("cj-fore", [[0, "#f3f0e9", 0.5], [0.4, "#f3f0e9", 0.12], [1, "#f3f0e9", 0]]),
@@ -617,7 +611,7 @@
         };
         m.edges.forEach((edge) => {
           join(svg("line", {
-            class: "c-edge" + (edge.branch ? " is-branch" : "") + (edge.ahead ? " is-ahead" : ""),
+            class: "c-edge" + (edge.branch ? " is-branch" : "") + (edge.ahead ? " is-ahead" : (edge.a.center || edge.b.center ? " is-christ" : "")),
             x1: edge.a.x.toFixed(1), y1: edge.a.y.toFixed(1), x2: edge.b.x.toFixed(1), y2: edge.b.y.toFixed(1),
           }), [edge.a, edge.b]);
         });
@@ -649,12 +643,6 @@
         group.addEventListener("click", () => state.level === 1 && go(2, m.id, -1, { reveal: true }));
         sky.appendChild(group);
       });
-
-      sky.appendChild(
-        svg("g", { class: "c-meet", transform: "translate(" + meeting.x.toFixed(1) + " " + meeting.y + ")" }, [
-          svg("g", { class: "c-st-s" }, [svg("circle", { r: 16, fill: "url(#cj-meet)" }), svg("circle", { class: "c-meet-core", r: 2.2 })]),
-        ])
-      );
 
       const center = svg("g", { class: "c-christ", transform: "translate(" + christ.x + " " + christ.y + ")" }, [
         svg("g", { class: "c-st-s" }, [
@@ -727,12 +715,6 @@
         node.addEventListener("click", () => go(3, centerPath.id, centerIndex, { reveal: true }));
         overlay.appendChild(node);
         items.push({ node, tag, x: christ.x, y: christ.y, kind: "note", r: 16 });
-      }
-      if (journey.meetingLabel) {
-        const tag = tagFor("", journey.meetingLabel);
-        const node = el("span", { class: "c-note is-meeting", "aria-hidden": "true" }, [tag]);
-        overlay.appendChild(node);
-        items.push({ node, tag, x: meeting.x, y: meeting.y, kind: "note", r: 8 });
       }
     }
 
@@ -898,7 +880,6 @@
         m.edges.forEach((e) => segs.push([project(cam, e.a.x, e.a.y), project(cam, e.b.x, e.b.y)]));
         if (m.tether) segs.push([project(cam, m.tether.a.x, m.tether.a.y), project(cam, m.tether.b.x, m.tether.b.y)]);
       });
-      if (level === 1) dots.push({ p: project(cam, meeting.x, meeting.y), r: 7 });
 
       const taken = [];
       // Region names sit where they are drawn; everything else works around them.
@@ -1039,7 +1020,6 @@
         });
       });
       $$(".c-pick", legend).forEach((button) => button.setAttribute("aria-pressed", String(level > 1 && button.dataset.path === state.id)));
-      allButton.hidden = level === 1;
       tip.textContent = coarse.matches ? "Drag to explore · Pinch to zoom · Tap a star" : "Drag to explore · Scroll to zoom · Select a star";
       overlay.setAttribute("role", level > 1 ? "group" : "presentation");
       const m = model.find((item) => item.id === state.id);
@@ -1139,7 +1119,6 @@
     zoomInButton.addEventListener("click", () => zoomBy(1.6));
     zoomOutButton.addEventListener("click", () => zoomBy(1 / 1.6));
     resetButton.addEventListener("click", () => go(state.level, state.id, state.index, {}));
-    allButton.addEventListener("click", () => go(1, null, -1, { focus: "pick" }));
     mount.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && state.level > 1) {
         event.preventDefault();

@@ -1649,12 +1649,12 @@ button {
   --accent-soft: rgba(197, 164, 109, 0.6);
   /* Dusk: the page's own background darkens into the night sky over --fade, and lightens again after */
   --fade: clamp(5.5rem, 14vw, 12rem);
-  --d1: #efebe3;
-  --d2: #d7d4ce;
-  --d3: #a9adb5;
-  --d4: #6e7787;
-  --d5: #3b475c;
-  --d6: #19243a;
+  --d1: #eeedea;
+  --d2: #d4dae3;
+  --d3: #9eaec4;
+  --d4: #61789b;
+  --d5: #2f456a;
+  --d6: #142442;
   position: relative;
   overflow: hidden;
   overflow: clip; /* clip, not hide, so the sky can stay in view beside a long moment */
@@ -1834,17 +1834,6 @@ button {
   transform: translate(-50%, -50%);
 }
 
-.c-all {
-  margin-left: 0.5rem;
-  padding-right: 0;
-  font-size: 0.875rem;
-  color: var(--sky-ink);
-}
-
-.c-all[hidden] {
-  display: none;
-}
-
 @media (pointer: coarse) {
   .c-ctl {
     width: 2.75rem;
@@ -1885,14 +1874,14 @@ button {
   margin: 0;
   font-size: 0.75rem;
   letter-spacing: 0.04em;
-  color: var(--muted);
+  color: #b4bdcb;
   pointer-events: none;
   opacity: 0;
   transition: opacity 500ms ease;
 }
 
 .c-stage:not([data-level="1"]) .c-tip {
-  opacity: 0.9;
+  opacity: 1;
   transition-delay: 1.4s;
 }
 
@@ -1979,11 +1968,20 @@ button {
   stroke-dasharray: 3 5;
 }
 
+/* The lines to Christ, at the center of all three paths */
 .c-tether {
   stroke: var(--c);
   stroke-width: 1px;
-  stroke-opacity: 0.32;
-  stroke-dasharray: 2 6;
+  stroke-opacity: 0.5;
+  stroke-dasharray: 3 5;
+}
+
+.c-const .c-edge.is-christ {
+  stroke-opacity: 0.8;
+}
+
+.c-const.is-active .c-edge.is-christ {
+  stroke-opacity: 0.95;
 }
 
 .c-hit {
@@ -2125,18 +2123,6 @@ button {
   stroke-opacity: 0.16;
 }
 
-.c-meet-core {
-  fill: #fff;
-}
-
-.c-meet {
-  transition: opacity 600ms ease;
-}
-
-.c-stage:not([data-level="1"]) .c-meet {
-  opacity: 0;
-}
-
 .c-christ {
   cursor: pointer;
 }
@@ -2274,7 +2260,7 @@ button {
   display: flex;
   flex-direction: column;
   width: max-content;
-  max-width: 11rem;
+  max-width: 12rem;
   line-height: 1.25;
   text-shadow: 0 0 3px var(--sky), 0 0 8px var(--sky), 0 0 14px var(--sky);
   pointer-events: none;
@@ -2298,15 +2284,16 @@ button {
 }
 
 .c-when {
-  font-size: 0.6875rem;
+  font-size: 0.7188rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--c);
+  color: color-mix(in srgb, var(--c) 78%, #fff);
 }
 
 .c-name {
-  font-size: 0.875rem;
+  font-size: 0.9844rem;
   color: var(--sky-ink);
   text-decoration: underline;
   text-decoration-color: transparent;
@@ -2529,6 +2516,7 @@ button {
     display: none;
   }
 
+  /* Phones keep the smaller size: there is no room for larger labels */
   .c-name {
     font-size: 0.8125rem;
   }
