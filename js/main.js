@@ -736,10 +736,6 @@
       if (star.node) star.node.classList.toggle("is-hot", on);
       if (star.button) star.button.classList.toggle("is-hot", on);
       (star.lines || []).forEach((line) => line.classList.toggle("is-hot", on));
-      if (!on && labelsPending && !motion.moving) {
-        labelsPending = false;
-        placeLabels(state.cam);
-      }
     }
 
     function light(id) {
@@ -899,12 +895,17 @@
 
     const TAG_FADE = 200;
 
-    // The labels to place, most important first: the selected moment, Christ, then any label
-    // already showing, so one that is in view is not displaced by one appearing.
+    const tagShown = (item) => Boolean(item.place) && !item.node.classList.contains("is-tagless");
+    // The label under the pointer stays exactly where it is, so it never moves away from
+    // someone about to click it; the rest work around it.
+    const pinned = (item) => Boolean(state.hot) && item.star === state.hot && tagShown(item);
+
+    // The labels to place, most important first: the selected moment, the one under the pointer,
+    // Christ, then any label already showing, so one in view is not displaced by one appearing.
     function labelQueue() {
       const level = state.level;
       const queue = items.filter((item) => item.tag && (level === 1 ? item.kind === "note" : item.kind === "star" && item.path === state.id));
-      const rank = (item) => (item.star && item.star.index === state.index ? 0 : item.star && item.star.center ? 1 : item.place && !item.node.classList.contains("is-tagless") ? 2 : 3);
+      const rank = (item) => (item.star && item.star.index === state.index ? 0 : pinned(item) ? 0.5 : item.star && item.star.center ? 1 : tagShown(item) ? 2 : 3);
       return queue.sort((a, b) => rank(a) - rank(b));
     }
 
@@ -972,11 +973,15 @@
 
       queue.forEach((item) => {
         const p = project(cam, item.x, item.y);
+        if (pinned(item) && !(item.star.index === state.index)) {
+          taken.push({ x: p.x + item.place.dx, y: p.y + item.place.dy, w: item.place.w, h: item.place.h });
+          return;
+        }
         const w = item.tag.offsetWidth;
         const h = item.tag.offsetHeight;
         const g = (item.r || 9) + 6;
         const d = g * 0.72;
-        const showing = item.place && !item.node.classList.contains("is-tagless");
+        const showing = tagShown(item);
         const spots = [
           ["right", g, -h / 2, 0],
           ["left", -g - w, -h / 2, 0],
@@ -990,7 +995,11 @@
         let best = null;
         spots.forEach(([side, dx, dy, cost]) => {
           const box = { x: p.x + dx, y: p.y + dy, w, h };
-          if (box.x < bounds.x || box.y < bounds.y || box.x + box.w > bounds.x + bounds.w || box.y + box.h > bounds.y + bounds.h) return;
+          // A label already showing may run past the rim of the map: it travels with its star and
+          // the view clips it, rather than jumping sides each time the map stops. Only the moment
+          // panel beside the map is kept clear.
+          const keep = showing && item.place.side === side && !(level === 3 && wide.matches && box.x + box.w > bounds.x + bounds.w);
+          if (!keep && (box.x < bounds.x || box.y < bounds.y || box.x + box.w > bounds.x + bounds.w || box.y + box.h > bounds.y + bounds.h)) return;
           if (taken.some((other) => overlaps(box, other, 4))) return;
           if (dots.some((dot) => dot.star !== item.star && overlaps(box, { x: dot.p.x - dot.r, y: dot.p.y - dot.r, w: dot.r * 2, h: dot.r * 2 }, 2))) return;
           // A label already showing keeps its side unless another is clearly better.
@@ -1154,9 +1163,19 @@
       const target = opts.fly === false ? Object.assign({}, state.cam) : camFor(level, state.id, state.index);
       setFrame(level, state.id, state.index);
       // Arriving by zoom rather than flight: the camera stays where the visitor has it.
-      if (opts.fly === false) loosen();
+      if (opts.fly === false) {
+        loosen();
+        const lim = limits();
+        if (motion.goal) motion.goal = clamp(motion.goal, lim.min, lim.max);
+        else if (state.cam && state.cam.s < lim.min) {
+          const area = mapArea();
+          motion.goal = lim.min;
+          motion.ax = area.x + area.w / 2;
+          motion.ay = area.y + area.h / 2;
+          wake();
+        }
+      }
       placeLabels(target);
-      labelsPending = false;
       const across = before.id && state.id && before.id !== state.id;
       if (opts.fly !== false) fly(target, level === 3 && before.level === 3 && !across ? 900 : across ? 1500 : 1350);
       if (opts.reveal) reveal();
@@ -1229,12 +1248,11 @@
        always move together. Zooming far enough out of a moment or a path moves up to the level
        above it, without taking the camera away from where the visitor has it. */
 
-    const motion = { raf: 0, last: 0, vx: 0, vy: 0, goal: 0, ax: 0, ay: 0, px: 0, py: 0, inside: false, edgeSince: 0, drag: false, dx: 0, dy: 0, flight: null, movedAt: 0, guardAt: 0, settled: true, moving: false };
+    const motion = { raf: 0, last: 0, vx: 0, vy: 0, goal: 0, ax: 0, ay: 0, px: 0, py: 0, inside: false, edgeSince: 0, drag: false, dx: 0, dy: 0, flight: null, home: null, movedAt: 0, guardAt: 0, settled: true, moving: false };
     const pointers = new Map();
     let press = null;
     let pinch = null;
     let swallow = false;
-    let labelsPending = false;
     let lastPageScroll = 0;
     window.addEventListener("scroll", () => (lastPageScroll = performance.now()), { passive: true });
 
@@ -1243,12 +1261,13 @@
       return { x: cam.x - cam.fx / cam.s, y: cam.y - cam.fy / cam.s, w: W / cam.s, h: H / cam.s };
     }
 
+    const grow = (r, k) => ({ x: r.x - r.w * k, y: r.y - r.h * k, w: r.w * (1 + 2 * k), h: r.h * (1 + 2 * k) });
+
     // How far the camera may roam: the whole sky on the overview, the chosen path once inside it.
     function setFrame(level, id) {
       if (!state.home) return;
-      const grow = (r, k) => ({ x: r.x - r.w * k, y: r.y - r.h * k, w: r.w * (1 + 2 * k), h: r.h * (1 + 2 * k) });
       if (level === 1 || !id) {
-        state.frame = grow(viewRect(state.home), 0.06);
+        state.frame = { rect: viewRect(state.home) };
         return;
       }
       // Inside a path, the middle of the map stays over that path's stars, or just beyond its outline.
@@ -1282,9 +1301,16 @@
         F.slack = q ? q.d : 0;
         return;
       }
+      const R = frameRect(F, cam.s);
       const v = viewRect(cam);
-      const out = { l: Math.max(0, F.x - v.x), r: Math.max(0, v.x + v.w - F.x - F.w), t: Math.max(0, F.y - v.y), b: Math.max(0, v.y + v.h - F.y - F.h) };
+      const out = { l: Math.max(0, R.x - v.x), r: Math.max(0, v.x + v.w - R.x - R.w), t: Math.max(0, R.y - v.y), b: Math.max(0, v.y + v.h - R.y - R.h) };
       F.out = out.l || out.r || out.t || out.b ? Object.assign(out, { l0: out.l, r0: out.r, t0: out.t, b0: out.b, s: cam.s }) : null;
+    }
+
+    // On the overview the sky may be moved a little once zoomed in, and not at all when fully out,
+    // so zooming all the way out always ends on the whole sky, centered.
+    function frameRect(F, s) {
+      return grow(F.rect, 0.06 * clamp((s / state.home.s - 1) / 0.25, 0, 1));
     }
 
     function bound(cam) {
@@ -1322,14 +1348,15 @@
         if (span >= len) return lo + (len - span) / 2 + f / cam.s;
         return clamp(c, lo + f / cam.s, lo + len - (px - f) / cam.s);
       };
-      cam.x = axis(cam.x, cam.fx, W, F.x - l, F.w + l + r);
-      cam.y = axis(cam.y, cam.fy, H, F.y - t, F.h + t + b);
+      const R = frameRect(F, cam.s);
+      cam.x = axis(cam.x, cam.fx, W, R.x - l, R.w + l + r);
+      cam.y = axis(cam.y, cam.fy, H, R.y - t, R.h + t + b);
       if (o) {
         const v = viewRect(cam);
-        o.l = Math.min(l, Math.max(0, F.x - v.x));
-        o.r = Math.min(r, Math.max(0, v.x + v.w - F.x - F.w));
-        o.t = Math.min(t, Math.max(0, F.y - v.y));
-        o.b = Math.min(b, Math.max(0, v.y + v.h - F.y - F.h));
+        o.l = Math.min(l, Math.max(0, R.x - v.x));
+        o.r = Math.min(r, Math.max(0, v.x + v.w - R.x - R.w));
+        o.t = Math.min(t, Math.max(0, R.y - v.y));
+        o.b = Math.min(b, Math.max(0, v.y + v.h - R.y - R.h));
         if (!(o.l || o.r || o.t || o.b)) F.out = null;
       }
       return cam;
@@ -1359,6 +1386,7 @@
       motion.goal = 0;
       motion.dx = motion.dy = 0;
       motion.flight = null;
+      motion.home = null;
     }
 
     function wake() {
@@ -1393,12 +1421,6 @@
       motion.settled = true;
       setMoving(false);
       catchHover();
-      // Never move a label out from under someone about to click it.
-      if (state.hot) {
-        labelsPending = true;
-        return;
-      }
-      labelsPending = false;
       placeLabels(state.cam);
     }
 
@@ -1408,6 +1430,8 @@
       const area = mapArea();
       const lim = limits();
       motion.goal = clamp((motion.goal || state.cam.s) * factor, lim.min, lim.max);
+      // Zooming back in is the visitor choosing a place: stop drifting toward the framing above.
+      if (factor > 1) motion.home = null;
       motion.ax = ax === undefined ? area.x + area.w / 2 : ax;
       motion.ay = ay === undefined ? area.y + area.h / 2 : ay;
       wake();
@@ -1510,6 +1534,27 @@
           else busy = true;
         }
 
+        // After zooming out of a moment or a path, the view eases to that level's framing: the
+        // whole path, or the whole sky. It drifts there while the visitor's zoom carries on, then
+        // finishes zooming out to it, never in, so it ends framed rather than stopped partway.
+        if (motion.home && !motion.drag && !pinch) {
+          const T = motion.home;
+          const k = 1 - Math.exp(-dt / 380);
+          cam.x += (T.x - cam.x) * k;
+          cam.y += (T.y - cam.y) * k;
+          cam.fx += (T.fx - cam.fx) * k;
+          cam.fy += (T.fy - cam.fy) * k;
+          if (!motion.goal && cam.s > T.s) {
+            cam.s = Math.exp(Math.log(cam.s) + (Math.log(T.s) - Math.log(cam.s)) * k);
+            if (cam.s / T.s < 1.002) cam.s = T.s;
+          }
+          const left = Math.hypot(T.x - cam.x, T.y - cam.y) * cam.s + Math.abs(T.fx - cam.fx) + Math.abs(T.fy - cam.fy);
+          if (left < 0.5 && (motion.goal || cam.s <= T.s)) {
+            if (!motion.goal) Object.assign(cam, { x: T.x, y: T.y, fx: T.fx, fy: T.fy });
+            motion.home = null;
+          } else busy = true;
+        }
+
         push = edgePush(now);
         if (push) {
           cam.x += (push.x * dt) / cam.s;
@@ -1532,7 +1577,7 @@
       }
       if (zoomed) checkLevel();
 
-      const gliding = Boolean(motion.flight || motion.drag || pinch || motion.goal || motion.vx || motion.vy);
+      const gliding = Boolean(motion.flight || motion.drag || pinch || motion.goal || motion.home || motion.vx || motion.vy);
       setMoving(gliding);
       if (moved && !motion.flight && now - motion.guardAt > 100) {
         motion.guardAt = now;
@@ -1572,10 +1617,19 @@
       if (state.level > 1) {
         const t = thresholds(state.id);
         if (state.level === 3) {
-          const out = Math.min(camFor(3, state.id, state.index).s * 0.75, camFor(2, state.id).s * 0.97);
-          if (out > t.down && s < out) return go(2, state.id, -1, { fly: false });
+          // Out of a moment, always to its path first, never straight past it to the overview.
+          const s3 = camFor(3, state.id, state.index).s;
+          const out = Math.min(Math.max(Math.min(s3 * 0.75, camFor(2, state.id).s * 0.97), t.down * 1.08), s3 * 0.95);
+          if (s < out && s >= t.down) {
+            go(2, state.id, -1, { fly: false });
+            motion.home = camFor(2, state.id);
+            return;
+          }
         }
-        if (s < t.down) go(1, null, -1, { fly: false });
+        if (s < t.down) {
+          go(1, null, -1, { fly: false });
+          motion.home = Object.assign({}, state.home);
+        }
         return;
       }
       const id = nearestPath(state.cam);
@@ -1722,6 +1776,7 @@
       const now = performance.now();
       const pinching = event.ctrlKey; // a trackpad pinch arrives as a wheel event with Ctrl held
       if (pinching) event.preventDefault();
+      if (pinching && gesture) return; // Safari already reported this pinch as a gesture
       const fresh = now - wheel.last > WHEEL_GAP;
       wheel.last = now;
       if (fresh) wheel.map = pinching || ((state.level > 1 || state.engaged) && now - lastPageScroll >= 450);
@@ -1747,6 +1802,31 @@
       const p = spot(event);
       zoomBy(factor, p.x, p.y);
     }, { passive: false });
+
+    // Safari reports a trackpad pinch as gesture events rather than Ctrl-wheel; without these it
+    // would zoom the whole page. On touch screens the two pointers already drive the pinch.
+    let gesture = null;
+    view.addEventListener("gesturestart", (event) => {
+      event.preventDefault();
+      if (!state.cam || pointers.size) return;
+      gesture = { scale: event.scale || 1 };
+      wheel.last = performance.now();
+      wheel.map = true;
+    });
+    view.addEventListener("gesturechange", (event) => {
+      event.preventDefault();
+      if (!gesture || !state.cam || pointers.size) return;
+      const factor = (event.scale || 1) / gesture.scale;
+      gesture.scale = event.scale || 1;
+      wheel.last = performance.now();
+      if (!(factor > 0) || Math.abs(factor - 1) < 1e-4) return;
+      const p = spot(event);
+      zoomBy(factor, p.x, p.y);
+    });
+    view.addEventListener("gestureend", (event) => {
+      event.preventDefault();
+      gesture = null;
+    });
 
     // Rest the decorative animation whenever the map is off screen.
     if ("IntersectionObserver" in window) {
